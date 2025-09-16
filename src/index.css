@@ -1,0 +1,136 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 221.2 83% 53.9%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83% 53.9%;
+
+    --radius: 0.85rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    @apply transition-colors duration-200;
+  }
+
+  body {
+    @apply bg-background text-foreground font-inter antialiased;
+  }
+
+  ::selection {
+    @apply bg-spendwise-blue text-white;
+  }
+
+  .font-inter {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .page-transition-enter {
+    @apply opacity-0;
+  }
+
+  .page-transition-enter-active {
+    @apply opacity-100 transition-opacity duration-300;
+  }
+
+  .page-transition-exit {
+    @apply opacity-100;
+  }
+
+  .page-transition-exit-active {
+    @apply opacity-0 transition-opacity duration-300;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-spendwise-gray/30 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-spendwise-gray/50;
+  }
+}
+
+@layer components {
+  .glassmorphism {
+    @apply bg-white/70 backdrop-blur-lg border border-white/20 shadow-sm;
+  }
+  
+  .btn-primary {
+    @apply bg-spendwise-blue text-white rounded-full py-3 px-6 font-medium shadow-md hover:shadow-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-spendwise-blue/30 active:scale-95;
+  }
+  
+  .btn-secondary {
+    @apply bg-spendwise-lightGray text-spendwise-darkGray rounded-full py-3 px-6 font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-spendwise-lightBlue/30 active:scale-95;
+  }
+  
+  .btn-icon {
+    @apply flex items-center justify-center w-10 h-10 rounded-full bg-spendwise-lightGray transition-all duration-300 hover:bg-spendwise-lightGray/70 active:scale-95 focus:outline-none;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-spendwise-lightGray/50 focus:outline-none focus:ring-2 focus:ring-spendwise-blue/30 bg-white transition-all duration-300;
+  }
+  
+  .card {
+    @apply bg-white rounded-2xl p-5 shadow-sm border border-spendwise-lightGray/50;
+  }
+  
+  .card-hover {
+    @apply card hover:shadow-md transition-all duration-300;
+  }
+  
+  .section-title {
+    @apply text-lg font-semibold text-spendwise-darkGray mb-4;
+  }
+}

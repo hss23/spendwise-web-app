@@ -1,0 +1,129 @@
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from './components/ui/toaster';
+import { Toaster as SonnerToaster } from 'sonner';
+import { AuthProvider } from './contexts/AuthContext';
+import AuthRequired from './components/auth/AuthRequired';
+import Login from './pages/Login';
+import Index from './pages/Index';
+import CurrencySelection from './pages/CurrencySelection';
+import SecuritySetup from './pages/SecuritySetup';
+import Dashboard from './pages/Dashboard';
+import TransactionHistory from './pages/TransactionHistory';
+import RecurringExpenses from './pages/RecurringExpenses';
+import ViewAllBudgets from './pages/ViewAllBudgets';
+import Reports from './pages/Reports';
+import SavingsGoals from './pages/SavingsGoals';
+import Settings from './pages/Settings';
+import ProfileSettings from './pages/ProfileSettings';
+import CategorySettings from './pages/CategorySettings';
+import DateFormatSettings from './pages/DateFormatSettings';
+import ExportSettings from './pages/ExportSettings';
+import NotificationsSettings from './pages/NotificationsSettings';
+import CardManagement from './pages/CardManagement';
+import SubscriptionPlans from './pages/SubscriptionPlans';
+import NotFound from './pages/NotFound';
+import OfflineIndicator from './components/OfflineIndicator';
+import './App.css';
+
+// Create a client
+const queryClient = new QueryClient();
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <Router>
+          <div className="app-container">
+            <OfflineIndicator />
+            <Routes>
+              {/* Public routes */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/" element={<Index />} />
+              
+              {/* Onboarding routes (no auth required) */}
+              <Route path="/currency-selection" element={<CurrencySelection />} />
+              <Route path="/security-setup" element={<SecuritySetup />} />
+              <Route path="/settings/profile" element={<ProfileSettings />} />
+              
+              {/* Protected app routes */}
+              <Route path="/dashboard" element={
+                <AuthRequired>
+                  <Dashboard />
+                </AuthRequired>
+              } />
+              <Route path="/transaction-history" element={
+                <AuthRequired>
+                  <TransactionHistory />
+                </AuthRequired>
+              } />
+              <Route path="/recurring-expenses" element={
+                <AuthRequired>
+                  <RecurringExpenses />
+                </AuthRequired>
+              } />
+              <Route path="/view-all-budgets" element={
+                <AuthRequired>
+                  <ViewAllBudgets />
+                </AuthRequired>
+              } />
+              <Route path="/reports" element={
+                <AuthRequired>
+                  <Reports />
+                </AuthRequired>
+              } />
+              <Route path="/savings-goals" element={
+                <AuthRequired>
+                  <SavingsGoals />
+                </AuthRequired>
+              } />
+              <Route path="/card-management" element={
+                <AuthRequired>
+                  <CardManagement />
+                </AuthRequired>
+              } />
+              <Route path="/subscription-plans" element={
+                <AuthRequired>
+                  <SubscriptionPlans />
+                </AuthRequired>
+              } />
+              
+              {/* Settings routes */}
+              <Route path="/settings" element={
+                <AuthRequired>
+                  <Settings />
+                </AuthRequired>
+              } />
+              <Route path="/settings/categories" element={
+                <AuthRequired>
+                  <CategorySettings />
+                </AuthRequired>
+              } />
+              <Route path="/settings/date-format" element={
+                <AuthRequired>
+                  <DateFormatSettings />
+                </AuthRequired>
+              } />
+              <Route path="/settings/export" element={
+                <AuthRequired>
+                  <ExportSettings />
+                </AuthRequired>
+              } />
+              <Route path="/settings/notifications" element={
+                <AuthRequired>
+                  <NotificationsSettings />
+                </AuthRequired>
+              } />
+              
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+            <Toaster />
+            <SonnerToaster position="top-center" />
+          </div>
+        </Router>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

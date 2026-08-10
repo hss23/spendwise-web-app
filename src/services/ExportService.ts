@@ -2,14 +2,61 @@ import { ExpenseData } from '../components/ExpenseForm';
 import { Budget } from './BudgetService';
 import { RecurringExpense } from './RecurringExpenseService';
 import { SavingsGoal } from './SavingsGoalService';
-import { getExpenses } from './ExpenseService';
-import { getBudgets } from './BudgetService';
-import { getRecurringExpenses } from './RecurringExpenseService';
-import { getSavingsGoals } from './SavingsGoalService';
+import { queryClient } from '../lib/queryClient';
+import { categoryMapQueryKey, loadCategoryMap, CategoryMap } from '../lib/categoryMap';
+import { fetchExpenses } from '../api/expenses';
+import { fetchBudgets } from '../api/budgets';
+import { fetchRecurringExpenses } from '../api/recurring';
+import { fetchGoals } from '../api/goals';
+import { expensesQueryKey, budgetsQueryKey } from '../hooks/api/useExpenses';
+import { recurringQueryKey } from '../hooks/api/useRecurringExpenses';
+import { goalsQueryKey } from '../hooks/api/useGoals';
+
+/**
+ * Every collection lives in the backend now, so these reads go through the
+ * shared React Query cache: served instantly if a screen has already loaded
+ * them, fetched on demand otherwise. That keeps an export triggered straight
+ * after a cold start from reporting "nothing to export".
+ */
+const getCategoryMap = () =>
+  queryClient.ensureQueryData<CategoryMap>({
+    queryKey: categoryMapQueryKey,
+    queryFn: loadCategoryMap,
+  });
+
+const getExpenses = async (): Promise<ExpenseData[]> => {
+  const map = await getCategoryMap();
+  return queryClient.ensureQueryData({
+    queryKey: expensesQueryKey,
+    queryFn: () => fetchExpenses(map),
+  });
+};
+
+const getBudgets = async (): Promise<Budget[]> => {
+  const map = await getCategoryMap();
+  return queryClient.ensureQueryData({
+    queryKey: budgetsQueryKey,
+    queryFn: () => fetchBudgets(map),
+  });
+};
+
+const getRecurringExpenses = async (): Promise<RecurringExpense[]> => {
+  const map = await getCategoryMap();
+  return queryClient.ensureQueryData({
+    queryKey: recurringQueryKey,
+    queryFn: () => fetchRecurringExpenses(map),
+  });
+};
+
+const getSavingsGoals = async (): Promise<SavingsGoal[]> =>
+  queryClient.ensureQueryData({
+    queryKey: goalsQueryKey,
+    queryFn: fetchGoals,
+  });
 
 // Function to export all expenses to CSV
-export const exportExpensesToCSV = (): void => {
-  const expenses = getExpenses();
+export const exportExpensesToCSV = async (): Promise<void> => {
+  const expenses = await getExpenses();
   if (expenses.length === 0) {
     throw new Error('No expenses to export');
   }
@@ -36,8 +83,8 @@ export const exportExpensesToCSV = (): void => {
 };
 
 // Function to export budgets to CSV
-export const exportBudgetsToCSV = (): void => {
-  const budgets = getBudgets();
+export const exportBudgetsToCSV = async (): Promise<void> => {
+  const budgets = await getBudgets();
   if (budgets.length === 0) {
     throw new Error('No budgets to export');
   }
@@ -61,8 +108,8 @@ export const exportBudgetsToCSV = (): void => {
 };
 
 // Function to export recurring expenses to CSV
-export const exportRecurringExpensesToCSV = (): void => {
-  const recurringExpenses = getRecurringExpenses();
+export const exportRecurringExpensesToCSV = async (): Promise<void> => {
+  const recurringExpenses = await getRecurringExpenses();
   if (recurringExpenses.length === 0) {
     throw new Error('No recurring expenses to export');
   }
@@ -93,8 +140,8 @@ export const exportRecurringExpensesToCSV = (): void => {
 };
 
 // Function to export savings goals to CSV
-export const exportSavingsGoalsToCSV = (): void => {
-  const goals = getSavingsGoals();
+export const exportSavingsGoalsToCSV = async (): Promise<void> => {
+  const goals = await getSavingsGoals();
   if (goals.length === 0) {
     throw new Error('No savings goals to export');
   }
@@ -124,8 +171,8 @@ export const exportSavingsGoalsToCSV = (): void => {
 };
 
 // Function to export expenses to PDF
-export const exportExpensesToPDF = (): void => {
-  const expenses = getExpenses();
+export const exportExpensesToPDF = async (): Promise<void> => {
+  const expenses = await getExpenses();
   if (expenses.length === 0) {
     throw new Error('No expenses to export');
   }
@@ -202,8 +249,8 @@ export const exportExpensesToPDF = (): void => {
 };
 
 // Function to export budgets to PDF
-export const exportBudgetsToPDF = (): void => {
-  const budgets = getBudgets();
+export const exportBudgetsToPDF = async (): Promise<void> => {
+  const budgets = await getBudgets();
   if (budgets.length === 0) {
     throw new Error('No budgets to export');
   }
@@ -272,22 +319,24 @@ export const exportBudgetsToPDF = (): void => {
 };
 
 // Function to export all data as JSON backup
-export const createBackup = (): string => {
+export const createBackup = async (): Promise<string> => {
+  const [expenses, budgets] = await Promise.all([getExpenses(), getBudgets()]);
+
   const backupData = {
-    expenses: getExpenses(),
-    budgets: getBudgets(),
-    recurringExpenses: getRecurringExpenses(),
-    savingsGoals: getSavingsGoals(),
+    expenses,
+    budgets,
+    recurringExpenses: await getRecurringExpenses(),
+    savingsGoals: await getSavingsGoals(),
     currency: localStorage.getItem('spendwise-currency') || 'USD',
     timestamp: new Date().toISOString()
   };
-  
+
   return JSON.stringify(backupData, null, 2);
 };
 
 // Function to download backup as JSON file
-export const downloadBackup = (): void => {
-  const backup = createBackup();
+export const downloadBackup = async (): Promise<void> => {
+  const backup = await createBackup();
   const blob = new Blob([backup], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   
@@ -310,12 +359,13 @@ export const restoreFromBackup = (backupJson: string): void => {
       throw new Error('Invalid backup file format');
     }
     
-    // Store all data from backup
-    localStorage.setItem('spendwise-expenses', JSON.stringify(backup.expenses));
-    localStorage.setItem('spendwise-budgets', JSON.stringify(backup.budgets));
+    // Only the still-local collections can be restored by writing localStorage.
+    // Expenses and budgets live in the backend now; restoring them means POSTing
+    // each record back, which is not implemented yet - so they are deliberately
+    // skipped rather than written to keys nothing reads any more.
     localStorage.setItem('spendwise-recurring-expenses', JSON.stringify(backup.recurringExpenses));
     localStorage.setItem('spendwise-savings-goals', JSON.stringify(backup.savingsGoals));
-    
+
     if (backup.currency) {
       localStorage.setItem('spendwise-currency', backup.currency);
     }
@@ -368,7 +418,7 @@ export const backupToGoogleCloud = async (): Promise<void> => {
     }
     
     // Step 2: Get the backup data
-    const backupData = createBackup();
+    const backupData = await createBackup();
     
     // Step 3: Upload to Google Cloud (simulated)
     // In a real implementation, this would use the Google Drive API
@@ -408,10 +458,10 @@ export const restoreFromGoogleCloud = async (): Promise<void> => {
     // Step 3: For demo purposes, we'll generate a mock backup
     // In a real implementation, we would use the actual backup from Google Cloud
     const mockBackup = {
-      expenses: getExpenses(),
-      budgets: getBudgets(),
-      recurringExpenses: getRecurringExpenses(),
-      savingsGoals: getSavingsGoals(),
+      expenses: await getExpenses(),
+      budgets: await getBudgets(),
+      recurringExpenses: await getRecurringExpenses(),
+      savingsGoals: await getSavingsGoals(),
       currency: localStorage.getItem('spendwise-currency') || 'USD',
       timestamp: new Date().toISOString()
     };

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Textarea } from './ui/textarea';
 import { Input } from './ui/input';
-import { getCategoryName } from '@/utils/CategoryUtils';
+import { getCategoryName } from '@/utils/categoryUtils';
 
 interface ReceiptScannerProps {
   open: boolean;

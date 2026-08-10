@@ -7,6 +7,7 @@ import ReceiptScanner from './ReceiptScanner';
 import { ExpenseData } from './ExpenseForm';
 import { checkSubscriptionStatus } from '../services/SubscriptionService';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAddExpense } from '@/hooks/api/useExpenses';
 import { useNavigate } from 'react-router-dom';
 import {
   DropdownMenu,
@@ -28,6 +29,7 @@ const UserProfileButton: React.FC = () => {
   const [subscriptionStatus, setSubscriptionStatus] = useState(checkSubscriptionStatus());
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const addExpense = useAddExpense();
 
   useEffect(() => {
     const savedAvatar = localStorage.getItem('spendwise-avatar');
@@ -82,17 +84,15 @@ const UserProfileButton: React.FC = () => {
   };
   
   const handleScanReceipt = () => {
-    if (!subscriptionStatus.isSubscribed) {
-      navigate('/subscription-plans');
-      return;
-    }
+    // Purchase plans disabled - receipt scanning is available to everyone.
     setShowReceiptScanner(true);
   };
-  
-  const handleUpgradeToPremium = () => {
-    navigate('/subscription-plans');
-  };
-  
+
+  // Purchase plans disabled
+  // const handleUpgradeToPremium = () => {
+  //   navigate('/subscription-plans');
+  // };
+
   const handleScanComplete = (data: any) => {
     const expenseData: ExpenseData = {
       id: Date.now().toString(),
@@ -103,14 +103,10 @@ const UserProfileButton: React.FC = () => {
       notes: `Receipt from ${data.merchant || 'unknown merchant'}`,
       receiptUrl: data.imageData,
     };
-    
-    const existingExpenses = JSON.parse(localStorage.getItem('spendwise-expenses') || '[]');
-    
-    const updatedExpenses = [...existingExpenses, expenseData];
-    
-    localStorage.setItem('spendwise-expenses', JSON.stringify(updatedExpenses));
-    
-    toast.success('Expense added from receipt');
+
+    addExpense.mutate(expenseData, {
+      onSuccess: () => toast.success('Expense added from receipt'),
+    });
   };
 
   return (
@@ -134,13 +130,8 @@ const UserProfileButton: React.FC = () => {
             <div className="flex flex-col">
               <span className="font-medium">{userName}</span>
               <span className="text-xs text-muted-foreground">
-                {subscriptionStatus.isSubscribed ? (
-                  <span className="flex items-center text-primary">
-                    <Crown className="h-3 w-3 mr-1" /> Premium Account
-                  </span>
-                ) : (
-                  "Free Account"
-                )}
+                {/* Purchase plans disabled - no plan tiers to distinguish */}
+                Account
               </span>
             </div>
           </DropdownMenuLabel>
@@ -155,17 +146,11 @@ const UserProfileButton: React.FC = () => {
             Notification Settings
           </DropdownMenuItem>
           
-          {subscriptionStatus.isSubscribed ? (
-            <DropdownMenuItem onClick={handleScanReceipt}>
-              <ScanText className="h-4 w-4 mr-2" />
-              Scan Receipt
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem onClick={handleUpgradeToPremium}>
-              <Crown className="h-4 w-4 mr-2 text-primary" />
-              Upgrade to Premium
-            </DropdownMenuItem>
-          )}
+          {/* Purchase plans disabled - scanning is no longer behind an upgrade */}
+          <DropdownMenuItem onClick={handleScanReceipt}>
+            <ScanText className="h-4 w-4 mr-2" />
+            Scan Receipt
+          </DropdownMenuItem>
           
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleExportSettings}>

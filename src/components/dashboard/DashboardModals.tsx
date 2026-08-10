@@ -17,7 +17,7 @@ interface DashboardModalsProps {
   toggleBudgetForm: () => void;
   closeUpgradeModal?: () => void;
   onAddExpense: (expenseData: ExpenseData) => void;
-  onBudgetSet: (budgets: Budget[]) => void;
+  onBudgetSet: (budget: Budget) => void;
   currencySymbol: string;
 }
 

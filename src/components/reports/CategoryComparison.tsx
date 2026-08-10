@@ -1,8 +1,8 @@
 
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { useQuery } from '@tanstack/react-query';
 import { getCategoryComparison } from '../../services/ExpenseService';
+import { useExpenses } from '@/hooks/api/useExpenses';
 
 interface CategoryComparisonProps {
   currencySymbol: string;
@@ -10,10 +10,11 @@ interface CategoryComparisonProps {
 }
 
 const CategoryComparison: React.FC<CategoryComparisonProps> = ({ currencySymbol, period = 'currentVsPrevious' }) => {
-  const { data: comparisonData, isLoading, error } = useQuery({
-    queryKey: ['categoryComparison', period],
-    queryFn: () => getCategoryComparison(period),
-  });
+  const { expenses, isLoading, error } = useExpenses();
+  const comparisonData = React.useMemo(
+    () => getCategoryComparison(expenses, period),
+    [expenses, period],
+  );
 
   if (isLoading) {
     return (

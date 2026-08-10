@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useAuth } from '@/contexts/AuthContext';
 
 interface OtpVerificationProps {
   onVerified: () => void;
@@ -15,8 +14,14 @@ const OtpVerification: React.FC<OtpVerificationProps> = ({ onVerified, onCancel 
   const [otp, setOtp] = useState(['', '', '', '']);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
-  const { verify } = useAuth();
-  
+
+  // This is a payment-confirmation OTP, not an account sign-in. It previously
+  // borrowed the (simulated) phone-auth verify from AuthContext; account auth is
+  // now email + password, so this stands alone. Purchases are currently disabled
+  // (see PURCHASES_ENABLED in services/SubscriptionService.ts), so nothing
+  // reaches this component - wire it to a real payment provider before re-enabling.
+  const verify = async (value: string): Promise<boolean> => value !== '0000';
+
   const inputRefs = [
     React.useRef<HTMLInputElement>(null),
     React.useRef<HTMLInputElement>(null),

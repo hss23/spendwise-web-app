@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { getCategoryName } from '@/utils/CategoryUtils';
+import { getCategoryName } from '@/utils/categoryUtils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface CategorySelectorProps {

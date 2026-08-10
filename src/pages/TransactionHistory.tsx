@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { ExpenseData } from '../components/ExpenseForm';
-import { getExpenses } from '../services/ExpenseService';
-import { getCategoryInfo } from '../utils/CategoryUtils';
+import { useExpenses } from '@/hooks/api/useExpenses';
+import { getCategoryInfo } from '../utils/categoryUtils';
 import { getCurrencySymbol } from '../utils/CurrencyUtils';
 import TransactionHeader from '../components/transactions/TransactionHeader';
 import TransactionSearch from '../components/transactions/TransactionSearch';
@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 
 const TransactionHistory = () => {
   // State for expenses and filters
-  const [expenses, setExpenses] = useState<ExpenseData[]>([]);
+  const { expenses } = useExpenses();
   const [filteredExpenses, setFilteredExpenses] = useState<ExpenseData[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<string>('');
@@ -29,10 +29,6 @@ const TransactionHistory = () => {
   useEffect(() => {
     const savedCurrency = localStorage.getItem('spendwise-currency') || 'USD';
     setCurrency(savedCurrency);
-    
-    const loadedExpenses = getExpenses();
-    setExpenses(loadedExpenses);
-    setFilteredExpenses(loadedExpenses);
   }, []);
 
   // Filter expenses when any filter changes
@@ -143,10 +139,11 @@ const TransactionHistory = () => {
   };
 
   return (
-    <div className="min-h-screen bg-spendwise-offWhite pb-20">
+    <div className="min-h-screen bg-spendwise-offWhite pb-20 lg:pb-8">
       <TransactionHeader />
 
-      <div className="px-6 pt-4">
+      {/* Rows read better in a column than stretched across a wide screen. */}
+      <div className="px-6 pt-4 lg:mx-auto lg:max-w-4xl">
         <TransactionSearch 
           searchQuery={searchQuery} 
           setSearchQuery={setSearchQuery} 

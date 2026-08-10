@@ -49,19 +49,19 @@ const ExportSettings = () => {
       if (format === 'csv') {
         switch (type) {
           case 'expenses':
-            exportExpensesToCSV();
+            await exportExpensesToCSV();
             toast.success('Expenses exported to CSV successfully!');
             break;
           case 'budgets':
-            exportBudgetsToCSV();
+            await exportBudgetsToCSV();
             toast.success('Budgets exported to CSV successfully!');
             break;
           case 'recurring':
-            exportRecurringExpensesToCSV();
+            await exportRecurringExpensesToCSV();
             toast.success('Recurring expenses exported to CSV successfully!');
             break;
           case 'goals':
-            exportSavingsGoalsToCSV();
+            await exportSavingsGoalsToCSV();
             toast.success('Savings goals exported to CSV successfully!');
             break;
           default:
@@ -70,11 +70,11 @@ const ExportSettings = () => {
       } else if (format === 'pdf') {
         switch (type) {
           case 'expenses':
-            exportExpensesToPDF();
+            await exportExpensesToPDF();
             toast.success('Expenses exported to PDF successfully!');
             break;
           case 'budgets':
-            exportBudgetsToPDF();
+            await exportBudgetsToPDF();
             toast.success('Budgets exported to PDF successfully!');
             break;
           default:
@@ -82,7 +82,7 @@ const ExportSettings = () => {
         }
       } else if (format === 'json') {
         if (type === 'all') {
-          downloadBackup();
+          await downloadBackup();
           toast.success('Full backup created successfully!');
         } else {
           throw new Error('JSON export only available for full backup');
@@ -256,12 +256,7 @@ const ExportSettings = () => {
                         <div className="ml-3">
                           <div className="flex items-center">
                             <h3 className="font-medium">{option.title}</h3>
-                            {option.isPremium && (
-                              <div className="ml-2 bg-primary/20 rounded-full px-2 py-0.5 flex items-center">
-                                <Crown className="h-3 w-3 text-primary mr-1" />
-                                <span className="text-xs text-primary font-medium">Premium</span>
-                              </div>
-                            )}
+                            {/* Purchase plans disabled - no "Premium" badge to show */}
                           </div>
                           <p className="text-sm text-muted-foreground">{option.description}</p>
                         </div>

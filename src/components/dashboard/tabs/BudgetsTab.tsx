@@ -10,7 +10,7 @@ interface BudgetsTabProps {
   budgets: Budget[];
   currencySymbol: string;
   toggleBudgetForm: () => void;
-  handleSetBudget: (budgets: Budget[]) => void;
+  handleSetBudget: (budget: Budget) => void;
   limitReached?: boolean;
   showWatchAdOption?: boolean;
   onWatchAdForBudget?: () => void;
@@ -66,10 +66,9 @@ const BudgetsTab: React.FC<BudgetsTabProps> = ({
         </div>
       </div>
       
-      <BudgetList 
-        budgets={budgets} 
+      <BudgetList
+        budgets={budgets}
         currencySymbol={currencySymbol}
-        onBudgetDeleted={handleSetBudget}
         limit={3}
       />
       

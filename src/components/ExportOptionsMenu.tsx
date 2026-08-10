@@ -60,24 +60,24 @@ const ExportOptionsMenu: React.FC = () => {
     input.click();
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
     try {
       if (exportFormat === 'csv') {
         switch (exportType) {
           case 'expenses':
-            exportExpensesToCSV();
+            await exportExpensesToCSV();
             toast.success('Expenses exported successfully');
             break;
           case 'budgets':
-            exportBudgetsToCSV();
+            await exportBudgetsToCSV();
             toast.success('Budgets exported successfully');
             break;
           case 'recurring':
-            exportRecurringExpensesToCSV();
+            await exportRecurringExpensesToCSV();
             toast.success('Recurring expenses exported successfully');
             break;
           case 'goals':
-            exportSavingsGoalsToCSV();
+            await exportSavingsGoalsToCSV();
             toast.success('Savings goals exported successfully');
             break;
           default:
@@ -86,11 +86,11 @@ const ExportOptionsMenu: React.FC = () => {
       } else if (exportFormat === 'pdf') {
         switch (exportType) {
           case 'expenses':
-            exportExpensesToPDF();
+            await exportExpensesToPDF();
             toast.success('Expenses exported as PDF successfully');
             break;
           case 'budgets':
-            exportBudgetsToPDF();
+            await exportBudgetsToPDF();
             toast.success('Budgets exported as PDF successfully');
             break;
           default:
@@ -98,7 +98,7 @@ const ExportOptionsMenu: React.FC = () => {
         }
       } else if (exportFormat === 'json') {
         if (exportType === 'all') {
-          downloadBackup();
+          await downloadBackup();
           toast.success('Full backup created successfully');
         } else {
           throw new Error('JSON export only available for full backup');

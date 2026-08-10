@@ -5,18 +5,16 @@ import { ArrowLeft, Target, PiggyBank, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SavingsGoalCard from '../components/SavingsGoalCard';
 import SavingsGoalForm from '../components/SavingsGoalForm';
-import { 
-  SavingsGoal, 
-  getSavingsGoals, 
-  deleteSavingsGoal, 
-  updateSavingsGoalAmount 
-} from '../services/SavingsGoalService';
+import { SavingsGoal } from '../services/SavingsGoalService';
+import { useGoals, useDeleteGoal, useContributeToGoal } from '@/hooks/api/useGoals';
 import { hasPremiumAccess, getFeatureLimit } from '../services/SubscriptionService';
 import FreePlanAd from '../components/FreePlanAd';
 import { toast } from 'sonner';
 
 const SavingsGoals = () => {
-  const [goals, setGoals] = useState<SavingsGoal[]>([]);
+  const { goals } = useGoals();
+  const deleteGoalMutation = useDeleteGoal();
+  const contributeMutation = useContributeToGoal();
   const [showGoalForm, setShowGoalForm] = useState(false);
   const [selectedGoal, setSelectedGoal] = useState<SavingsGoal | undefined>(undefined);
   const [currency, setCurrency] = useState<string>('USD');
@@ -27,20 +25,6 @@ const SavingsGoals = () => {
     const savedCurrency = localStorage.getItem('spendwise-currency') || 'USD';
     setCurrency(savedCurrency);
     
-    const savedGoals = getSavingsGoals();
-    setGoals(savedGoals);
-    
-    // Listen for subscription changes
-    const handleSubscriptionChange = () => {
-      // Force re-render
-      setGoals([...getSavingsGoals()]);
-    };
-    
-    window.addEventListener('subscription-updated', handleSubscriptionChange);
-    
-    return () => {
-      window.removeEventListener('subscription-updated', handleSubscriptionChange);
-    };
   }, []);
   
   const getCurrencySymbol = () => {
@@ -59,14 +43,10 @@ const SavingsGoals = () => {
     return symbols[currencyCode] || '$';
   };
   
-  const handleGoalSet = (updatedGoals: SavingsGoal[]) => {
-    setGoals(updatedGoals);
-  };
-  
   const handleGoalDelete = (goalId: string) => {
-    const updatedGoals = deleteSavingsGoal(goalId);
-    setGoals(updatedGoals);
-    toast.success('Savings goal deleted');
+    deleteGoalMutation.mutate(goalId, {
+      onSuccess: () => toast.success('Savings goal deleted'),
+    });
   };
   
   const handleGoalEdit = (goal: SavingsGoal) => {
@@ -75,14 +55,12 @@ const SavingsGoals = () => {
   };
   
   const handleUpdateAmount = (goalId: string, amount: number) => {
-    const updatedGoal = updateSavingsGoalAmount(goalId, amount);
-    if (updatedGoal) {
-      const updatedGoals = goals.map(goal => 
-        goal.id === goalId ? updatedGoal : goal
-      );
-      setGoals(updatedGoals);
-      toast.success('Savings amount updated');
-    }
+    const goal = goals.find(candidate => candidate.id === goalId);
+    if (!goal) return;
+
+    contributeMutation.mutate({ goal, newAmount: amount }, {
+      onSuccess: () => toast.success('Savings amount updated'),
+    });
   };
   
   const handleFormClose = () => {
@@ -103,7 +81,7 @@ const SavingsGoals = () => {
   };
   
   return (
-    <div className="min-h-screen bg-spendwise-offWhite pb-20">
+    <div className="min-h-screen bg-spendwise-offWhite pb-20 lg:pb-8">
       <motion.div 
         className="bg-white p-4 shadow-sm flex items-center sticky top-0 z-10"
         initial={{ opacity: 0, y: -20 }}
@@ -155,16 +133,19 @@ const SavingsGoals = () => {
             </button>
           </motion.div>
         ) : (
-          goals.map(goal => (
-            <SavingsGoalCard
-              key={goal.id}
-              goal={goal}
-              currencySymbol={getCurrencySymbol()}
-              onEdit={handleGoalEdit}
-              onDelete={handleGoalDelete}
-              onUpdateAmount={handleUpdateAmount}
-            />
-          ))
+          // Stacked on mobile, two across once there is room for it.
+          <div className="lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+            {goals.map(goal => (
+              <SavingsGoalCard
+                key={goal.id}
+                goal={goal}
+                currencySymbol={getCurrencySymbol()}
+                onEdit={handleGoalEdit}
+                onDelete={handleGoalDelete}
+                onUpdateAmount={handleUpdateAmount}
+              />
+            ))}
+          </div>
         )}
         
         {!isPremium && goals.length === 0 && (
@@ -180,7 +161,6 @@ const SavingsGoals = () => {
       {showGoalForm && (
         <SavingsGoalForm
           onClose={handleFormClose}
-          onGoalSet={handleGoalSet}
           currencySymbol={getCurrencySymbol()}
           existingGoal={selectedGoal}
         />

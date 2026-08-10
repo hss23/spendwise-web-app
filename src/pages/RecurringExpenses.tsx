@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { ArrowLeft, Filter, MoreVertical, PlusCircle } from 'lucide-react';
@@ -11,18 +11,19 @@ import RecurringExpenseList from '@/components/recurring/RecurringExpenseList';
 import RecurringExpenseForm from '@/components/recurring/RecurringExpenseForm';
 
 // Services
-import { 
-  RecurringExpense, 
-  getRecurringExpenses, 
-  addRecurringExpense,
-  deleteRecurringExpense,
-  checkDueExpenses 
-} from '@/services/RecurringExpenseService';
+import { RecurringExpense } from '@/services/RecurringExpenseService';
+import {
+  useRecurringExpenses,
+  useAddRecurringExpense,
+  useDeleteRecurringExpense,
+} from '@/hooks/api/useRecurringExpenses';
 import { getCurrencySymbol } from '@/utils/CurrencyUtils';
 
 const RecurringExpenses: React.FC = () => {
   const navigate = useNavigate();
-  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpense[]>([]);
+  const { recurringExpenses: allRecurringExpenses } = useRecurringExpenses();
+  const addRecurringMutation = useAddRecurringExpense();
+  const deleteRecurringMutation = useDeleteRecurringExpense();
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
   const [currencyCode, setCurrencyCode] = useState<string>('USD');
   const [sortBy, setSortBy] = useState<'date' | 'amount'>('date');
@@ -32,54 +33,35 @@ const RecurringExpenses: React.FC = () => {
     // Get saved currency
     const savedCurrency = localStorage.getItem('spendwise-currency') || 'USD';
     setCurrencyCode(savedCurrency);
-    
-    // Load recurring expenses
-    loadRecurringExpenses();
-    
-    // Check for due expenses when the component mounts
-    checkDueExpenses();
-    
-    // Set up a timer to check for due expenses periodically
-    const timer = setInterval(() => {
-      checkDueExpenses();
-    }, 60000); // Check every minute
-    
-    return () => clearInterval(timer);
   }, []);
 
-  const loadRecurringExpenses = () => {
-    let expenses = getRecurringExpenses();
-    
-    // Apply category filter if not 'all'
-    if (filterCategory !== 'all') {
-      expenses = expenses.filter(expense => expense.category === filterCategory);
-    }
-    
-    // Apply sorting
+  // Filtering and sorting are display concerns over the fetched list. Rolling
+  // past-due dates forward is the API's job now (POST /:id/process), so the
+  // old one-minute checkDueExpenses timer is gone.
+  const recurringExpenses = useMemo(() => {
+    const expenses = filterCategory === 'all'
+      ? [...allRecurringExpenses]
+      : allRecurringExpenses.filter(expense => expense.category === filterCategory);
+
     if (sortBy === 'date') {
       expenses.sort((a, b) => new Date(a.nextDueDate).getTime() - new Date(b.nextDueDate).getTime());
     } else if (sortBy === 'amount') {
       expenses.sort((a, b) => b.amount - a.amount);
     }
-    
-    setRecurringExpenses(expenses);
-  };
 
-  // Apply filters and sorting
-  useEffect(() => {
-    loadRecurringExpenses();
-  }, [sortBy, filterCategory]);
+    return expenses;
+  }, [allRecurringExpenses, filterCategory, sortBy]);
 
   const handleAddRecurringExpense = (expense: RecurringExpense) => {
-    const updatedExpenses = addRecurringExpense(expense);
-    toast.success('Recurring expense added successfully');
-    setRecurringExpenses(updatedExpenses);
+    addRecurringMutation.mutate(expense, {
+      onSuccess: () => toast.success('Recurring expense added successfully'),
+    });
   };
 
   const handleDeleteExpense = (id: string) => {
-    const updatedExpenses = deleteRecurringExpense(id);
-    setRecurringExpenses(updatedExpenses);
-    toast.success('Recurring expense deleted');
+    deleteRecurringMutation.mutate(id, {
+      onSuccess: () => toast.success('Recurring expense deleted'),
+    });
   };
 
   // Get currency symbol wrapper function that matches the expected signature

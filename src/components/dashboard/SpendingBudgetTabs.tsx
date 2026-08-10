@@ -15,7 +15,7 @@ interface SpendingBudgetTabsProps {
   budgets: any[];
   toggleExpenseForm: () => void;
   toggleBudgetForm: () => void;
-  handleSetBudget: (budgets: any[]) => void;
+  handleSetBudget: (budget: any) => void;
   getCategoryInfo: (categoryId: string) => any;
   showPremiumUpgrade: (featureName?: string, limitReached?: boolean) => void;
   isPremium: boolean;

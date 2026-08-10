@@ -11,6 +11,7 @@ import ExpenseTrends from '../components/reports/ExpenseTrends';
 import CategoryComparison from '../components/reports/CategoryComparison';
 import SavingsSummary from '../components/reports/SavingsSummary';
 import { updateSpendingData } from '../services/ExpenseService';
+import { useExpenses } from '@/hooks/api/useExpenses';
 import { hasPremiumAccess } from '../services/SubscriptionService';
 import FreePlanAd from '../components/FreePlanAd';
 
@@ -21,7 +22,8 @@ const Reports = () => {
   const [comparisonPeriod, setComparisonPeriod] = useState<'currentVsPrevious' | 'yearVsYear'>('currentVsPrevious');
   const isPremium = hasPremiumAccess();
   
-  const spendingData = updateSpendingData();
+  const { expenses } = useExpenses();
+  const spendingData = updateSpendingData(expenses);
   
   const getCurrencySymbol = () => {
     const currencyCode = currency;
@@ -40,7 +42,7 @@ const Reports = () => {
   };
 
   return (
-    <div className="min-h-screen bg-spendwise-offWhite pb-20">
+    <div className="min-h-screen bg-spendwise-offWhite pb-20 lg:pb-8">
       <motion.header 
         className="bg-spendwise-blue text-white p-6 relative overflow-hidden"
         initial={{ opacity: 0, y: -20 }}
@@ -282,7 +284,7 @@ const Reports = () => {
       </Tabs>
       
       <motion.div 
-        className="fixed bottom-0 left-0 right-0 bg-white border-t border-spendwise-lightGray/50 py-2 px-6"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-spendwise-lightGray/50 py-2 px-6 lg:hidden"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, duration: 0.4 }}

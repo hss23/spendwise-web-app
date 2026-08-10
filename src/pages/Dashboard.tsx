@@ -81,7 +81,7 @@ const Dashboard = () => {
   const adUnlockedExpenseCount = !isPremium ? getAdUnlockedCount('expense') : 0;
 
   return (
-    <div className="min-h-screen bg-spendwise-offWhite pb-20">
+    <div className="min-h-screen bg-spendwise-offWhite pb-20 lg:pb-8">
       <DashboardHeader 
         currencySymbol={getCurrencySymbol()} 
         totalBalance={totalBalance}
@@ -118,80 +118,90 @@ const Dashboard = () => {
         </div>
       )}
       
-      <DashboardQuickActions 
-        toggleBudgetForm={toggleBudgetForm}
-        showPremiumUpgrade={showPremiumUpgrade}
-        isPremium={isPremium}
-      />
-      
-      <DashboardAlerts 
-        budgetAlerts={budgetAlerts}
-        currencySymbol={getCurrencySymbol()}
-        getCategoryName={getCategoryName}
-      />
-      
-      <DashboardSavingsGoal 
-        goal={activeGoal} 
-        currencySymbol={getCurrencySymbol()}
-      />
-      
-      <DashboardAds 
-        isPremium={isPremium} 
-        position="top"
-      />
-      
-      <SpendingBudgetTabs 
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        spendingData={spendingData}
-        totalSpending={totalSpending}
-        currencySymbol={getCurrencySymbol()}
-        expenses={expenses}
-        budgets={budgets}
-        toggleExpenseForm={toggleExpenseForm}
-        toggleBudgetForm={toggleBudgetForm}
-        handleSetBudget={handleSetBudget}
-        getCategoryInfo={getCategoryInfo}
-        showPremiumUpgrade={showPremiumUpgrade}
-        isPremium={isPremium}
-        budgetLimitReached={budgetLimitReached}
-        expenseLimitReached={expenseLimitReached}
-        onWatchAdForBudget={() => handleWatchAdForFeature('budget')}
-        onWatchAdForExpense={() => handleWatchAdForFeature('expense')}
-        showWatchAdOption={!isPremium}
-        adUnlockedBudgetCount={adUnlockedBudgetCount}
-        adUnlockedExpenseCount={adUnlockedExpenseCount}
-      />
-      
-      <DashboardAds 
-        isPremium={isPremium} 
-        position="middle"
-        budgetLimitReached={budgetLimitReached}
-        activeTab={activeTab}
-        onWatchAdForFeature={handleWatchAdForFeature}
-      />
-      
-      <MonthlyBudgetSummary 
-        totalSpending={totalSpending}
-        currencySymbol={getCurrencySymbol()}
-      />
-      
-      <UpcomingPayments 
-        upcomingRecurringExpenses={upcomingRecurringExpenses}
-        currencySymbol={getCurrencySymbol()}
-        getCategoryInfo={getCategoryInfo}
-        showPremiumUpgrade={showPremiumUpgrade}
-        isPremium={isPremium}
-        limitReached={recurringExpensesLimitReached}
-      />
-      
-      <DashboardAds 
-        isPremium={isPremium} 
-        position="bottom"
-        recurringExpensesLimitReached={recurringExpensesLimitReached}
-        onWatchAdForFeature={handleWatchAdForFeature}
-      />
-      
+      {/* Single column on mobile (unchanged); from `lg` up the primary content
+          sits in a wide left column with the at-a-glance cards beside it, so a
+          desktop screen shows the whole dashboard without scrolling. Children
+          keep their own px-6, which doubles as the column gutter. */}
+      <div className="lg:grid lg:grid-cols-3 lg:items-start lg:pt-2">
+        <div className="lg:col-span-2">
+          <DashboardQuickActions
+            toggleBudgetForm={toggleBudgetForm}
+            showPremiumUpgrade={showPremiumUpgrade}
+            isPremium={isPremium}
+          />
+
+          <DashboardAlerts
+            budgetAlerts={budgetAlerts}
+            currencySymbol={getCurrencySymbol()}
+            getCategoryName={getCategoryName}
+          />
+
+          <DashboardAds
+            isPremium={isPremium}
+            position="top"
+          />
+
+          <SpendingBudgetTabs
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            spendingData={spendingData}
+            totalSpending={totalSpending}
+            currencySymbol={getCurrencySymbol()}
+            expenses={expenses}
+            budgets={budgets}
+            toggleExpenseForm={toggleExpenseForm}
+            toggleBudgetForm={toggleBudgetForm}
+            handleSetBudget={handleSetBudget}
+            getCategoryInfo={getCategoryInfo}
+            showPremiumUpgrade={showPremiumUpgrade}
+            isPremium={isPremium}
+            budgetLimitReached={budgetLimitReached}
+            expenseLimitReached={expenseLimitReached}
+            onWatchAdForBudget={() => handleWatchAdForFeature('budget')}
+            onWatchAdForExpense={() => handleWatchAdForFeature('expense')}
+            showWatchAdOption={!isPremium}
+            adUnlockedBudgetCount={adUnlockedBudgetCount}
+            adUnlockedExpenseCount={adUnlockedExpenseCount}
+          />
+
+          <DashboardAds
+            isPremium={isPremium}
+            position="middle"
+            budgetLimitReached={budgetLimitReached}
+            activeTab={activeTab}
+            onWatchAdForFeature={handleWatchAdForFeature}
+          />
+        </div>
+
+        <div className="lg:col-span-1">
+          <DashboardSavingsGoal
+            goal={activeGoal}
+            currencySymbol={getCurrencySymbol()}
+          />
+
+          <MonthlyBudgetSummary
+            totalSpending={totalSpending}
+            currencySymbol={getCurrencySymbol()}
+          />
+
+          <UpcomingPayments
+            upcomingRecurringExpenses={upcomingRecurringExpenses}
+            currencySymbol={getCurrencySymbol()}
+            getCategoryInfo={getCategoryInfo}
+            showPremiumUpgrade={showPremiumUpgrade}
+            isPremium={isPremium}
+            limitReached={recurringExpensesLimitReached}
+          />
+
+          <DashboardAds
+            isPremium={isPremium}
+            position="bottom"
+            recurringExpensesLimitReached={recurringExpensesLimitReached}
+            onWatchAdForFeature={handleWatchAdForFeature}
+          />
+        </div>
+      </div>
+
       <DashboardFooter toggleExpenseForm={toggleExpenseForm} />
       
       <DashboardModals

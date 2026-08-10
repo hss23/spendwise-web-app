@@ -2,27 +2,36 @@
 import React from 'react';
 import { Trash2, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Budget, deleteBudget } from '../services/BudgetService';
+import { Budget } from '../services/BudgetService';
 import { getSpendingByCategory } from '../services/ExpenseService';
+import { useExpenses } from '@/hooks/api/useExpenses';
+import { useDeleteBudget } from '@/hooks/api/useBudgets';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
 interface BudgetListProps {
   budgets: Budget[];
   currencySymbol: string;
-  onBudgetDeleted: (budgets: Budget[]) => void;
   limit?: number;
+  /**
+   * 'grid' spreads budgets across two columns from `lg` up. Used on the
+   * dedicated budgets page; the dashboard keeps the stacked list because it
+   * sits in a narrower column.
+   */
+  layout?: 'list' | 'grid';
 }
 
-const BudgetList: React.FC<BudgetListProps> = ({ 
-  budgets, 
-  currencySymbol, 
-  onBudgetDeleted, 
-  limit 
+const BudgetList: React.FC<BudgetListProps> = ({
+  budgets,
+  currencySymbol,
+  limit,
+  layout = 'list'
 }) => {
   const navigate = useNavigate();
-  const spendingByCategory = getSpendingByCategory();
-  
+  const { expenses } = useExpenses();
+  const deleteBudgetMutation = useDeleteBudget();
+  const spendingByCategory = getSpendingByCategory(expenses);
+
   // Map category IDs to names
   const categoryNames: Record<string, string> = {
     food: 'Food & Dining',
@@ -38,9 +47,9 @@ const BudgetList: React.FC<BudgetListProps> = ({
   };
   
   const handleDelete = (id: string) => {
-    const updatedBudgets = deleteBudget(id);
-    onBudgetDeleted(updatedBudgets);
-    toast.success('Budget removed');
+    deleteBudgetMutation.mutate(id, {
+      onSuccess: () => toast.success('Budget removed'),
+    });
   };
   
   // Sort budgets by percentage used (highest first)
@@ -69,6 +78,7 @@ const BudgetList: React.FC<BudgetListProps> = ({
         </div>
       ) : (
         <>
+          <div className={layout === 'grid' ? 'space-y-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start lg:space-y-0' : 'space-y-4'}>
           {displayedBudgets.map((budget) => {
             const spent = spendingByCategory[budget.category] || 0;
             const percentage = Math.round((spent / budget.amount) * 100);
@@ -126,7 +136,8 @@ const BudgetList: React.FC<BudgetListProps> = ({
               </motion.div>
             );
           })}
-          
+          </div>
+          {/* Outside the grid so it stays a single full-width action. */}
           {hasMoreBudgets && (
             <motion.button
               className="w-full py-3 flex items-center justify-center text-spendwise-blue font-medium border border-dashed border-spendwise-blue/30 rounded-lg hover:bg-spendwise-blue/5 transition-colors"

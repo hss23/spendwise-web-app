@@ -27,7 +27,7 @@ const TransactionList = ({
 
   return (
     <motion.div
-      className="px-6 pb-20"
+      className="px-6 pb-20 lg:mx-auto lg:max-w-4xl lg:pb-8"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3, duration: 0.4 }}

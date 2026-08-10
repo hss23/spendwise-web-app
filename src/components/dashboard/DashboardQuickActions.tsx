@@ -4,7 +4,8 @@ import { motion } from 'framer-motion';
 import { PieChart, FileText, CreditCard, Crown, Gift } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { getTrialDaysRemaining, hasUsedTrial, getUserReferralCode } from '@/services/SubscriptionService';
+// Purchase plans disabled
+// import { getTrialDaysRemaining, hasUsedTrial, getUserReferralCode } from '@/services/SubscriptionService';
 
 interface DashboardQuickActionsProps {
   toggleBudgetForm: () => void;
@@ -17,11 +18,10 @@ const DashboardQuickActions: React.FC<DashboardQuickActionsProps> = ({
   showPremiumUpgrade = () => {},
   isPremium = false
 }) => {
-  const trialDays = getTrialDaysRemaining();
-  const trialUsed = hasUsedTrial();
-  const showTrialButton = !isPremium && trialDays === 0 && !trialUsed;
-  const showReferralButton = !isPremium && trialUsed;
-  
+  // Purchase plans disabled - no trial to offer and no referral programme.
+  const showTrialButton = false;
+  const showReferralButton = false;
+
   return (
     <motion.div 
       className="grid grid-cols-3 gap-3 px-6 py-3"

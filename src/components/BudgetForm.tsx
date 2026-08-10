@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, DollarSign } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
-import { setBudget, getBudgets, Budget } from '../services/BudgetService';
+import { Budget } from '../services/BudgetService';
+import { useBudgets } from '@/hooks/api/useBudgets';
 import { toast } from 'sonner';
 import {
   Select,
@@ -16,52 +17,37 @@ import {
 interface BudgetFormProps {
   onClose: () => void;
   currencySymbol: string;
-  onBudgetSet: (budgets: Budget[]) => void;
+  onBudgetSet: (budget: Budget) => void;
 }
 
 const BudgetForm: React.FC<BudgetFormProps> = ({ onClose, currencySymbol, onBudgetSet }) => {
   const [category, setCategory] = useState('food');
   const [amount, setAmount] = useState('');
-  const [existingBudgets, setExistingBudgets] = useState<Budget[]>([]);
-  
+  const { budgets: existingBudgets } = useBudgets();
+
   useEffect(() => {
-    // Load existing budgets
-    const budgets = getBudgets();
-    setExistingBudgets(budgets);
-    
-    // Pre-fill amount if budget exists for selected category
-    const existingBudget = budgets.find(b => b.category === category);
-    if (existingBudget) {
-      setAmount(existingBudget.amount.toString());
-    } else {
-      setAmount('');
-    }
-  }, [category]);
+    // Pre-fill amount if a budget already exists for the selected category
+    const existingBudget = existingBudgets.find(b => b.category === category);
+    setAmount(existingBudget ? existingBudget.amount.toString() : '');
+  }, [category, existingBudgets]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) {
       toast.error('Please enter a valid amount');
       return;
     }
 
-    const budgetData: Budget = {
-      id: uuidv4(),
+    // Reuse the existing budget's id so the save resolves to an update.
+    const existing = existingBudgets.find(b => b.category === category);
+
+    onBudgetSet({
+      id: existing?.id ?? uuidv4(),
       category,
-      amount: Number(amount)
-    };
-    
-    // Check if budget for this category already exists
-    const existingIndex = existingBudgets.findIndex(b => b.category === category);
-    if (existingIndex >= 0) {
-      // Use the existing ID
-      budgetData.id = existingBudgets[existingIndex].id;
-    }
-    
-    const updatedBudgets = setBudget(budgetData);
-    onBudgetSet(updatedBudgets);
-    
+      amount: Number(amount),
+    });
+
     toast.success('Budget saved successfully!');
     onClose();
   };

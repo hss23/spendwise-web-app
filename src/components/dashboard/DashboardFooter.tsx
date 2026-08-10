@@ -8,10 +8,11 @@ interface DashboardFooterProps {
   toggleExpenseForm: () => void;
 }
 
+// Mobile-only tab bar: hidden from `lg` up, where SideNav takes over.
 const DashboardFooter: React.FC<DashboardFooterProps> = ({ toggleExpenseForm }) => {
   return (
-    <motion.div 
-      className="fixed bottom-0 left-0 right-0 bg-white border-t border-spendwise-lightGray/50 py-2 px-6"
+    <motion.div
+      className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-spendwise-lightGray/50 py-2 px-6 lg:hidden"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5, duration: 0.4 }}

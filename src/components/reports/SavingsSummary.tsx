@@ -1,9 +1,10 @@
 
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { useQuery } from '@tanstack/react-query';
 import { getSavingsData } from '../../services/ExpenseService';
-import { getActiveSavingsGoal, calculateRemainingAmount } from '../../services/SavingsGoalService';
+import { useExpenses } from '@/hooks/api/useExpenses';
+import { calculateRemainingAmount } from '../../services/SavingsGoalService';
+import { useActiveGoal } from '@/hooks/api/useGoals';
 import { Link } from 'react-router-dom';
 
 interface SavingsSummaryProps {
@@ -11,13 +12,11 @@ interface SavingsSummaryProps {
 }
 
 const SavingsSummary: React.FC<SavingsSummaryProps> = ({ currencySymbol }) => {
-  const { data: savingsData, isLoading, error } = useQuery({
-    queryKey: ['savingsData'],
-    queryFn: getSavingsData,
-  });
+  const { expenses, isLoading, error } = useExpenses();
+  const savingsData = React.useMemo(() => getSavingsData(expenses), [expenses]);
 
   // Get the active savings goal
-  const activeGoal = getActiveSavingsGoal();
+  const { activeGoal } = useActiveGoal();
 
   if (isLoading) {
     return (
@@ -35,10 +34,25 @@ const SavingsSummary: React.FC<SavingsSummaryProps> = ({ currencySymbol }) => {
     );
   }
 
-  const { income, expenses, savings, savingsRate } = savingsData;
+  const { expenses: monthlyExpenses, savings, savingsRate, hasIncome } = savingsData;
+
+  // Savings cannot be derived without an income figure, and there is no income
+  // model yet in either the UI or the API. Say so rather than charting a zero.
+  if (!hasIncome) {
+    return (
+      <div className="bg-white rounded-xl shadow-sm border border-spendwise-lightGray/50 p-4 h-64 flex flex-col items-center justify-center text-center">
+        <p className="text-spendwise-darkGray font-medium mb-1">
+          {currencySymbol}{monthlyExpenses} spent this month
+        </p>
+        <p className="text-spendwise-gray text-sm max-w-xs">
+          Add your monthly income to see your savings rate.
+        </p>
+      </div>
+    );
+  }
 
   const data = [
-    { name: 'Expenses', value: expenses, color: '#EC4899' },
+    { name: 'Expenses', value: monthlyExpenses, color: '#EC4899' },
     { name: 'Savings', value: savings, color: '#10B981' },
   ];
 
@@ -105,7 +119,7 @@ const SavingsSummary: React.FC<SavingsSummaryProps> = ({ currencySymbol }) => {
       <div className="flex justify-center gap-4 mt-3">
         <div className="flex items-center">
           <div className="w-3 h-3 rounded-full bg-[#EC4899] mr-2"></div>
-          <span className="text-xs">Expenses: {currencySymbol}{expenses}</span>
+          <span className="text-xs">Expenses: {currencySymbol}{monthlyExpenses}</span>
         </div>
         <div className="flex items-center">
           <div className="w-3 h-3 rounded-full bg-[#10B981] mr-2"></div>

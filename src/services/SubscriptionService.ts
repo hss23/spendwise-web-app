@@ -1,3 +1,24 @@
+// Purchase plans are disabled. Flip to true to re-enable the paid tier.
+// While false, every gate below reports "unlocked" so no feature is capped and
+// no upgrade/ad UI renders (FreePlanAd, StaticAd and DashboardAds all self-hide
+// when hasPremiumAccess() is true). The paid-tier logic is left intact underneath.
+const PURCHASES_ENABLED = false;
+
+// Status reported to the rest of the app while purchases are disabled.
+const UNLOCKED_STATUS: SubscriptionStatus = {
+  isSubscribed: true,
+  plan: 'free',
+  unlockedFeatures: [],
+  referredUsers: [],
+  adUnlocks: {
+    budgetCount: 0,
+    expenseCount: 0,
+    reportCount: 0,
+    lastUnlockDate: '',
+    todayUnlockCount: 0,
+  },
+};
+
 export interface SubscriptionPlan {
   id: string;
   name: string;
@@ -179,6 +200,8 @@ export const adUnlockOptions = [
 
 // Check if user is subscribed
 export const checkSubscriptionStatus = (): SubscriptionStatus => {
+  if (!PURCHASES_ENABLED) return { ...UNLOCKED_STATUS };
+
   const status = localStorage.getItem('spendwise-subscription');
   if (status) {
     const parsedStatus = JSON.parse(status);
@@ -230,6 +253,8 @@ export const checkSubscriptionStatus = (): SubscriptionStatus => {
 
 // Save subscription status (would connect to payment processor in production)
 export const updateSubscriptionStatus = (status: SubscriptionStatus): void => {
+  if (!PURCHASES_ENABLED) return;
+
   localStorage.setItem('spendwise-subscription', JSON.stringify(status));
   
   // Dispatch event to notify components about subscription changes
@@ -302,6 +327,8 @@ export const applyReferralCode = (referralCode: string): boolean => {
 
 // Check if a specific feature is unlocked via microtransaction
 export const hasUnlockedFeature = (featureId: string): boolean => {
+  if (!PURCHASES_ENABLED) return true;
+
   const status = checkSubscriptionStatus();
   
   // Premium users have access to all features
@@ -315,6 +342,8 @@ export const hasUnlockedFeature = (featureId: string): boolean => {
 
 // Unlock a specific feature via microtransaction
 export const unlockFeature = (featureId: string): void => {
+  if (!PURCHASES_ENABLED) return;
+
   const status = checkSubscriptionStatus();
   
   // Don't need to unlock if already subscribed
@@ -335,6 +364,8 @@ export const unlockFeature = (featureId: string): void => {
 
 // Method to check if user has access to a premium feature
 export const hasPremiumAccess = (featureId?: string): boolean => {
+  if (!PURCHASES_ENABLED) return true;
+
   const status = checkSubscriptionStatus();
   
   // Full premium subscribers have access to all features
@@ -352,6 +383,8 @@ export const hasPremiumAccess = (featureId?: string): boolean => {
 
 // Get the appropriate feature limit based on subscription status
 export const getFeatureLimit = (limitName: keyof typeof freeUserLimits): number => {
+  if (!PURCHASES_ENABLED) return Number.MAX_SAFE_INTEGER;
+
   const status = checkSubscriptionStatus();
   
   if (status.isSubscribed) {
@@ -363,6 +396,8 @@ export const getFeatureLimit = (limitName: keyof typeof freeUserLimits): number 
 
 // Get days remaining in trial, returns 0 if not on trial
 export const getTrialDaysRemaining = (): number => {
+  if (!PURCHASES_ENABLED) return 0;
+
   const status = checkSubscriptionStatus();
   
   if (status.plan === 'premium-trial' && status.expiresAt) {
@@ -395,6 +430,8 @@ export const markTrialAsUsed = (): void => {
 
 // Get total number of ad-unlocked items
 export const getAdUnlockedCount = (unlockType: 'budget' | 'expense' | 'report'): number => {
+  if (!PURCHASES_ENABLED) return 0;
+
   const status = checkSubscriptionStatus();
   
   // Premium users don't need ad unlocks
@@ -428,6 +465,8 @@ export const getAdUnlockedCount = (unlockType: 'budget' | 'expense' | 'report'):
 
 // Check if user has reached the daily ad unlock limit
 export const hasReachedAdUnlockLimit = (): boolean => {
+  if (!PURCHASES_ENABLED) return false;
+
   const status = checkSubscriptionStatus();
   
   // Premium users don't have ad unlock limits
@@ -464,6 +503,8 @@ export const hasReachedAdUnlockLimit = (): boolean => {
 
 // Unlock an item through ad watching
 export const unlockThroughAd = (unlockType: 'budget' | 'expense' | 'report'): boolean => {
+  if (!PURCHASES_ENABLED) return false;
+
   const status = checkSubscriptionStatus();
   
   // Premium users don't need ad unlocks

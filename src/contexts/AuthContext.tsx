@@ -1,11 +1,13 @@
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { AuthService, AuthState } from "../services/AuthService";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AuthService, AuthState, RegisterPayload } from "../services/AuthService";
+import { setUnauthorizedHandler } from "../lib/apiClient";
 
 interface AuthContextType extends AuthState {
-  login: (phoneNumber: string) => Promise<string>;
-  verify: (otp: string) => Promise<boolean>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<void>;
+  register: (payload: RegisterPayload) => Promise<void>;
+  logout: () => Promise<void>;
   hasCompletedProfile: () => boolean;
 }
 
@@ -13,8 +15,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [authState, setAuthState] = useState<AuthState>(AuthService.getInitialState());
+  const navigate = useNavigate();
 
-  // Update auth state when localStorage changes
+  // Update auth state when localStorage changes (e.g. logout in another tab)
   useEffect(() => {
     const handleStorageChange = () => {
       setAuthState(AuthService.getInitialState());
@@ -26,46 +29,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  const login = async (phoneNumber: string) => {
-    const otpId = await AuthService.loginWithPhone(phoneNumber);
-    setAuthState({
-      ...authState,
-      phoneNumber,
-      otpId,
+  // The API client calls this when the backend rejects our token, so an expired
+  // session drops the user back to the login screen instead of an empty shell.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      AuthService.clearState();
+      setAuthState(AuthService.getInitialState());
+      navigate("/login");
     });
-    return otpId;
-  };
+    return () => setUnauthorizedHandler(null);
+  }, [navigate]);
 
-  const verify = async (otp: string) => {
-    const success = await AuthService.verifyOtp(otp);
-    if (success) {
-      setAuthState({
-        ...authState,
-        isAuthenticated: true,
-        isVerified: true,
-      });
-    }
-    return success;
-  };
+  const login = useCallback(async (email: string, password: string) => {
+    setAuthState(await AuthService.login(email, password));
+  }, []);
 
-  const logout = () => {
-    AuthService.logout();
-    setAuthState({
-      isAuthenticated: false,
-      phoneNumber: null,
-      isVerified: false,
-      otpId: null,
-    });
-  };
+  const register = useCallback(async (payload: RegisterPayload) => {
+    setAuthState(await AuthService.register(payload));
+  }, []);
 
-  const hasCompletedProfile = () => {
-    return AuthService.hasCompletedProfile();
-  };
+  const logout = useCallback(async () => {
+    await AuthService.logout();
+    setAuthState(AuthService.getInitialState());
+  }, []);
+
+  const hasCompletedProfile = useCallback(() => AuthService.hasCompletedProfile(), []);
 
   const value = {
     ...authState,
     login,
-    verify,
+    register,
     logout,
     hasCompletedProfile,
   };

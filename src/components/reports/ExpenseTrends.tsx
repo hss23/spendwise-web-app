@@ -1,8 +1,8 @@
 
 import React from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { useQuery } from '@tanstack/react-query';
 import { getMonthlyTrends } from '../../services/ExpenseService';
+import { useExpenses } from '@/hooks/api/useExpenses';
 
 interface ExpenseTrendsProps {
   currencySymbol: string;
@@ -10,10 +10,8 @@ interface ExpenseTrendsProps {
 }
 
 const ExpenseTrends: React.FC<ExpenseTrendsProps> = ({ currencySymbol, period = 'lastSixMonths' }) => {
-  const { data: trendData, isLoading, error } = useQuery({
-    queryKey: ['expenseTrends', period],
-    queryFn: () => getMonthlyTrends(period),
-  });
+  const { expenses, isLoading, error } = useExpenses();
+  const trendData = React.useMemo(() => getMonthlyTrends(expenses, period), [expenses, period]);
 
   if (isLoading) {
     return (

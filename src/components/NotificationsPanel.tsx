@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Switch } from './ui/switch';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
+import { fetchProfile, updateProfile } from '../api/users';
 
 // Notification settings interface
 interface NotificationSettings {
@@ -37,8 +38,22 @@ const NotificationsPanel: React.FC = () => {
     if (savedSettings) {
       setSettings(JSON.parse(savedSettings));
     }
+
+    // Two of these toggles exist on the user record, so prefer the server's
+    // values for those - they should follow the account across devices.
+    fetchProfile()
+      .then((profile) => {
+        setSettings((prev) => ({
+          ...prev,
+          budgetReminders: profile.budgetAlertsEnabled ?? prev.budgetReminders,
+          upcomingBills: profile.billRemindersEnabled ?? prev.upcomingBills,
+        }));
+      })
+      .catch(() => {
+        // Offline or signed out - the localStorage values above still apply.
+      });
   }, []);
-  
+
   const handleToggle = (setting: keyof NotificationSettings) => {
     setSettings(prev => ({
       ...prev,
@@ -46,9 +61,21 @@ const NotificationsPanel: React.FC = () => {
     }));
   };
   
-  const saveSettings = () => {
+  const saveSettings = async () => {
+    // spendingAlerts and goalUpdates have no counterpart on the user record,
+    // so all four stay in localStorage and the two that do map are also
+    // persisted to the account.
     localStorage.setItem('spendwise-notification-settings', JSON.stringify(settings));
-    toast.success('Notification settings saved');
+
+    try {
+      await updateProfile({
+        budgetAlertsEnabled: settings.budgetReminders,
+        billRemindersEnabled: settings.upcomingBills,
+      });
+      toast.success('Notification settings saved');
+    } catch {
+      toast.error('Saved on this device, but could not sync to your account.');
+    }
   };
   
   return (

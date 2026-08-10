@@ -1,32 +1,33 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import BudgetList from '../components/BudgetList';
-import { getBudgets, Budget } from '../services/BudgetService';
 import { checkAllBudgets } from '../services/ExpenseService';
+import { useExpenses } from '@/hooks/api/useExpenses';
+import { useBudgets } from '@/hooks/api/useBudgets';
 import BaseHeader from '@/components/ui/BaseHeader';
 
 const ViewAllBudgets = () => {
   const location = useLocation();
-  const [budgets, setBudgets] = useState<Budget[]>([]);
-  const [alerts, setAlerts] = useState<any[]>([]);
   const [currency, setCurrency] = useState<string>('USD');
   const fromAlerts = location.state?.fromAlerts || false;
-  
+
+  const { expenses } = useExpenses();
+  const { budgets } = useBudgets();
+
+  // Recomputed from server state, so a delete refreshes the alerts for free.
+  const alerts = useMemo(
+    () => checkAllBudgets(expenses, budgets).filter(alert => alert.percentage >= 80),
+    [expenses, budgets],
+  );
+
   useEffect(() => {
     const savedCurrency = localStorage.getItem('spendwise-currency') || 'USD';
     setCurrency(savedCurrency);
-    
-    const savedBudgets = getBudgets();
-    setBudgets(savedBudgets);
-    
-    const budgetAlerts = checkAllBudgets();
-    const filteredAlerts = budgetAlerts.filter(alert => alert.percentage >= 80);
-    setAlerts(filteredAlerts);
   }, []);
-  
+
   const getCurrencySymbol = () => {
     const currencyCode = currency;
     const symbols: Record<string, string> = {
@@ -43,17 +44,8 @@ const ViewAllBudgets = () => {
     return symbols[currencyCode] || '$';
   };
   
-  const handleBudgetDeleted = (updatedBudgets: Budget[]) => {
-    setBudgets(updatedBudgets);
-    
-    // Update alerts after a budget is deleted
-    const budgetAlerts = checkAllBudgets();
-    const filteredAlerts = budgetAlerts.filter(alert => alert.percentage >= 80);
-    setAlerts(filteredAlerts);
-  };
-  
   return (
-    <div className="min-h-screen bg-spendwise-offWhite pb-20">
+    <div className="min-h-screen bg-spendwise-offWhite pb-20 lg:pb-8">
       <BaseHeader 
         title="All Budgets" 
         backTo="/dashboard"
@@ -97,10 +89,10 @@ const ViewAllBudgets = () => {
             </Link>
           </div>
         ) : (
-          <BudgetList 
-            budgets={budgets} 
-            currencySymbol={getCurrencySymbol()} 
-            onBudgetDeleted={handleBudgetDeleted}
+          <BudgetList
+            budgets={budgets}
+            currencySymbol={getCurrencySymbol()}
+            layout="grid"
           />
         )}
       </div>

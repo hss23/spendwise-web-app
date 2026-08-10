@@ -91,6 +91,8 @@ const Settings: React.FC = () => {
         </Button>
       </div>
 
+      {/* Purchase plans disabled - both the upgrade prompt and the "manage plan"
+          card linked to the removed /subscription-plans route.
       {!isSubscribed && (
         <div className="mb-6 p-4 rounded-lg border border-primary bg-primary/5 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full transform translate-x-8 -translate-y-8"></div>
@@ -104,9 +106,9 @@ const Settings: React.FC = () => {
                 <p className="text-sm mt-1 mb-2 text-muted-foreground">Unlock all premium features and remove limits</p>
               </div>
             </div>
-            <Button 
-              size="sm" 
-              onClick={() => navigate('/subscription-plans')} 
+            <Button
+              size="sm"
+              onClick={() => navigate('/subscription-plans')}
               className="shrink-0"
             >
               Upgrade
@@ -128,10 +130,10 @@ const Settings: React.FC = () => {
                 <p className="text-sm mt-1 mb-2 text-muted-foreground">All premium features are unlocked</p>
               </div>
             </div>
-            <Button 
-              size="sm" 
+            <Button
+              size="sm"
               variant="outline"
-              onClick={() => navigate('/subscription-plans')} 
+              onClick={() => navigate('/subscription-plans')}
               className="shrink-0"
             >
               Manage
@@ -139,6 +141,7 @@ const Settings: React.FC = () => {
           </div>
         </div>
       )}
+      */}
 
       <Card>
         <CardContent className="p-6">

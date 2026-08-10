@@ -2,22 +2,23 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Target, CalendarDays, BadgeDollarSign, PlusCircle } from 'lucide-react';
-import { SavingsGoal, addSavingsGoal, updateSavingsGoal } from '../services/SavingsGoalService';
+import { SavingsGoal } from '../services/SavingsGoalService';
+import { useAddGoal, useUpdateGoal } from '@/hooks/api/useGoals';
 import { toast } from 'sonner';
 
 interface SavingsGoalFormProps {
   onClose: () => void;
-  onGoalSet: (goals: SavingsGoal[]) => void;
   currencySymbol: string;
   existingGoal?: SavingsGoal;
 }
 
-const SavingsGoalForm: React.FC<SavingsGoalFormProps> = ({ 
-  onClose, 
-  onGoalSet, 
+const SavingsGoalForm: React.FC<SavingsGoalFormProps> = ({
+  onClose,
   currencySymbol,
-  existingGoal 
+  existingGoal
 }) => {
+  const addGoal = useAddGoal();
+  const updateGoal = useUpdateGoal();
   const [name, setName] = useState(existingGoal?.name || '');
   const [targetAmount, setTargetAmount] = useState(existingGoal?.targetAmount?.toString() || '');
   const [currentAmount, setCurrentAmount] = useState(existingGoal?.currentAmount?.toString() || '0');
@@ -45,20 +46,17 @@ const SavingsGoalForm: React.FC<SavingsGoalFormProps> = ({
       category: category || 'other',
     };
     
-    let updatedGoals;
     if (existingGoal) {
-      updatedGoals = updateSavingsGoal({
-        ...goal,
-        id: existingGoal.id,
-        createdAt: existingGoal.createdAt
-      });
-      toast.success('Savings goal updated!');
+      updateGoal.mutate(
+        { ...goal, id: existingGoal.id, createdAt: existingGoal.createdAt },
+        { onSuccess: () => toast.success('Savings goal updated!') },
+      );
     } else {
-      updatedGoals = addSavingsGoal(goal);
-      toast.success('New savings goal added!');
+      addGoal.mutate(goal, {
+        onSuccess: () => toast.success('New savings goal added!'),
+      });
     }
-    
-    onGoalSet(updatedGoals);
+
     onClose();
   };
   

@@ -10,10 +10,23 @@ interface DashboardHeaderProps {
   onUpdateBalance: (newBalance: number) => void;
 }
 
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+};
+
 const DashboardHeader: React.FC<DashboardHeaderProps> = ({ currencySymbol, totalBalance, onUpdateBalance }) => {
+  const username = localStorage.getItem('spendwise-username') || 'there';
+
   return (
-    <motion.header 
-      className="bg-spendwise-blue text-white pt-12 pb-16 px-6 rounded-b-3xl relative overflow-hidden"
+    <motion.header
+      // Mobile keeps the tall status-bar-clearing hero (pt-12/pb-16, edge-to-edge,
+      // rounded only at the bottom). Desktop trades that for a compact inset
+      // banner - SideNav already carries branding, so this only needs to greet
+      // the user and surface the balance.
+      className="bg-spendwise-blue text-white pt-12 pb-16 px-6 rounded-b-3xl relative overflow-hidden lg:mx-6 lg:mt-6 lg:rounded-2xl lg:px-8 lg:pt-8 lg:pb-8"
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
@@ -48,7 +61,8 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({ currencySymbol, total
       </div>
       
       <div className="relative z-10">
-        <div className="flex justify-between items-center mb-6">
+        {/* Mobile: original title + profile button row. */}
+        <div className="flex justify-between items-center mb-6 lg:hidden">
           <div className="flex flex-col items-start">
             <h1 className="text-2xl font-bold">SpendWise</h1>
             <p className="text-white/70 text-sm">Welcome to your dashboard</p>
@@ -57,16 +71,23 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({ currencySymbol, total
             <UserProfileButton />
           </div>
         </div>
-        
+
+        {/* Desktop: personalized greeting instead - the account button already
+            lives in SideNav, so it isn't repeated here. */}
+        <div className="hidden lg:block mb-6">
+          <p className="text-white/70 text-sm">{getGreeting()},</p>
+          <h1 className="text-2xl font-bold">{username}</h1>
+        </div>
+
         <BalanceSettingDialog
           currentBalance={totalBalance}
           currencySymbol={currencySymbol}
           onUpdateBalance={onUpdateBalance}
         >
-          <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 cursor-pointer hover:bg-white/15 transition-colors">
+          <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 cursor-pointer hover:bg-white/15 transition-colors lg:max-w-xs">
             <div className="text-sm text-white/70 mb-1">Total Balance</div>
             <div className="text-2xl font-bold mb-1">{currencySymbol}{totalBalance.toFixed(2)}</div>
-            <div className="text-white/70 text-xs">Tap to edit</div>
+            <div className="text-white/70 text-xs">Edit balance</div>
           </div>
         </BalanceSettingDialog>
       </div>

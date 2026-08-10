@@ -61,13 +61,13 @@ const SecuritySetup = () => {
           <h1 className="text-2xl font-bold text-spendwise-darkGray mb-2">Secure Your Account</h1>
           <p className="text-spendwise-gray mb-8">Choose how you want to protect your financial data</p>
 
-          <div className="space-y-4 mb-8">
+          <div className="space-y-4 mb-8 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-4">
             <motion.div
-              className={`p-4 border rounded-xl flex items-center cursor-pointer ${option === 'pin' ? 'border-spendwise-blue bg-spendwise-blue/5' : 'border-spendwise-lightGray'}`}
+              className={`p-4 border rounded-xl flex items-center cursor-pointer lg:flex-col lg:items-start lg:text-left ${option === 'pin' ? 'border-spendwise-blue bg-spendwise-blue/5' : 'border-spendwise-lightGray'}`}
               whileTap={{ scale: 0.98 }}
               onClick={() => setOption('pin')}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 ${option === 'pin' ? 'bg-spendwise-blue text-white' : 'bg-spendwise-lightGray text-spendwise-darkGray'}`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 lg:mr-0 lg:mb-3 ${option === 'pin' ? 'bg-spendwise-blue text-white' : 'bg-spendwise-lightGray text-spendwise-darkGray'}`}>
                 <Lock className="w-5 h-5" />
               </div>
               <div className="flex-1">
@@ -77,11 +77,11 @@ const SecuritySetup = () => {
             </motion.div>
 
             <motion.div
-              className={`p-4 border rounded-xl flex items-center cursor-pointer ${option === 'biometric' ? 'border-spendwise-blue bg-spendwise-blue/5' : 'border-spendwise-lightGray'}`}
+              className={`p-4 border rounded-xl flex items-center cursor-pointer lg:flex-col lg:items-start lg:text-left ${option === 'biometric' ? 'border-spendwise-blue bg-spendwise-blue/5' : 'border-spendwise-lightGray'}`}
               whileTap={{ scale: 0.98 }}
               onClick={() => setOption('biometric')}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 ${option === 'biometric' ? 'bg-spendwise-blue text-white' : 'bg-spendwise-lightGray text-spendwise-darkGray'}`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 lg:mr-0 lg:mb-3 ${option === 'biometric' ? 'bg-spendwise-blue text-white' : 'bg-spendwise-lightGray text-spendwise-darkGray'}`}>
                 <Fingerprint className="w-5 h-5" />
               </div>
               <div className="flex-1">
@@ -91,11 +91,11 @@ const SecuritySetup = () => {
             </motion.div>
 
             <motion.div
-              className={`p-4 border rounded-xl flex items-center cursor-pointer ${option === 'skip' ? 'border-spendwise-blue bg-spendwise-blue/5' : 'border-spendwise-lightGray'}`}
+              className={`p-4 border rounded-xl flex items-center cursor-pointer lg:flex-col lg:items-start lg:text-left ${option === 'skip' ? 'border-spendwise-blue bg-spendwise-blue/5' : 'border-spendwise-lightGray'}`}
               whileTap={{ scale: 0.98 }}
               onClick={() => setOption('skip')}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 ${option === 'skip' ? 'bg-spendwise-blue text-white' : 'bg-spendwise-lightGray text-spendwise-darkGray'}`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 lg:mr-0 lg:mb-3 ${option === 'skip' ? 'bg-spendwise-blue text-white' : 'bg-spendwise-lightGray text-spendwise-darkGray'}`}>
                 <XCircle className="w-5 h-5" />
               </div>
               <div className="flex-1">

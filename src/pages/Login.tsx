@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { BadgeDollarSignIcon, Loader2 } from "lucide-react";
+import { BadgeDollarSignIcon, Loader2, PieChart, ShieldCheck, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,19 +66,77 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-spendwise-offWhite flex flex-col justify-center p-6">
-      <div className="max-w-md w-full mx-auto">
+    // Mobile/tablet: single centered card, unchanged. From `lg` up: a two-pane
+    // layout - a branded panel earns its keep on a wide screen where a lone
+    // centered card would otherwise float in empty space.
+    <div className="min-h-screen bg-spendwise-offWhite lg:grid lg:grid-cols-2">
+      <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-spendwise-blue to-spendwise-darkBlue text-white p-12 relative overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-[-15%] right-[-10%] w-96 h-96 rounded-full bg-white/5" />
+          <div className="absolute bottom-[-20%] left-[-10%] w-80 h-80 rounded-full bg-white/5" />
+        </div>
+
+        <div className="relative z-10 flex items-center gap-2">
+          <div className="rounded-lg bg-white/15 p-2">
+            <BadgeDollarSignIcon className="h-6 w-6" />
+          </div>
+          <span className="text-lg font-semibold">SpendWise</span>
+        </div>
+
+        <div className="relative z-10 max-w-md">
+          <h2 className="text-3xl font-bold mb-4 leading-tight">
+            Take control of your money, one expense at a time.
+          </h2>
+          <p className="text-white/80 mb-10">
+            Track spending, set budgets, and hit your savings goals - all in one place.
+          </p>
+
+          <div className="space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="rounded-full bg-white/15 p-2 mt-0.5">
+                <PieChart className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="font-medium">See where it goes</p>
+                <p className="text-sm text-white/70">Automatic category breakdowns for every expense</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="rounded-full bg-white/15 p-2 mt-0.5">
+                <TrendingUp className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="font-medium">Stay on budget</p>
+                <p className="text-sm text-white/70">Real-time alerts before you overspend</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="rounded-full bg-white/15 p-2 mt-0.5">
+                <ShieldCheck className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="font-medium">Your data, secured</p>
+                <p className="text-sm text-white/70">Private by default, accessible only to you</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs text-white/50">© {new Date().getFullYear()} SpendWise</p>
+      </div>
+
+      <div className="flex flex-col justify-center p-6 lg:p-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-card rounded-lg border shadow-sm p-6"
+          className="bg-card rounded-lg border shadow-sm p-6 max-w-md w-full mx-auto lg:border-0 lg:shadow-none lg:p-0"
         >
-          <div className="text-center mb-6">
-            <div className="rounded-full bg-primary/20 p-4 mx-auto w-16 h-16 flex items-center justify-center mb-4">
+          <div className="text-center mb-6 lg:text-left">
+            <div className="rounded-full bg-primary/20 p-4 mx-auto lg:mx-0 w-16 h-16 flex items-center justify-center mb-4 lg:hidden">
               <BadgeDollarSignIcon className="h-6 w-6 text-primary" />
             </div>
             <h1 className="text-2xl font-bold mb-2">
-              {isSignUp ? "Create your account" : "Welcome to SpendWise"}
+              {isSignUp ? "Create your account" : "Welcome back"}
             </h1>
             <p className="text-muted-foreground">
               {isSignUp
@@ -138,13 +196,13 @@ const Login: React.FC = () => {
             </Button>
           </form>
 
-          <div className="mt-4 text-center">
-            <Button variant="link" size="sm" onClick={switchMode} className="text-sm">
+          <div className="mt-4 text-center lg:text-left">
+            <Button variant="link" size="sm" onClick={switchMode} className="text-sm px-0">
               {isSignUp ? "Already have an account? Sign in" : "New here? Create an account"}
             </Button>
           </div>
 
-          <p className="text-xs text-center text-muted-foreground mt-4">
+          <p className="text-xs text-center lg:text-left text-muted-foreground mt-4">
             By continuing, you agree to our Terms of Service and Privacy Policy
           </p>
         </motion.div>

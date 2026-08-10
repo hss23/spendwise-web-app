@@ -58,8 +58,8 @@ const CurrencySelection = () => {
           </p>
         </motion.div>
         
-        <div className="flex-1 overflow-auto">
-          <div className="space-y-3 mb-6">
+        <div className="flex-1 overflow-auto lg:flex-none lg:overflow-visible">
+          <div className="space-y-3 mb-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3">
             {currencies.map((currency, index) => (
               <motion.div
                 key={currency.code}

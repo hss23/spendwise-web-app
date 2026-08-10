@@ -106,18 +106,21 @@ const UserProfileSettings: React.FC = () => {
   };
   
   return (
-    <div className="space-y-6">
-      {/* Avatar Section - Centered and responsive */}
-      <div className="flex flex-col items-center justify-center">
+    // Mobile: avatar stacked above the fields, unchanged. From `lg` up: avatar
+    // sits in a fixed-width left column beside the fields instead of eating a
+    // full row above them, and the two form fields that fit share a row.
+    <div className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-[200px_1fr] lg:gap-10">
+      {/* Avatar Section */}
+      <div className="flex flex-col items-center justify-center lg:items-start lg:justify-start">
         <div className="relative mb-4">
           {avatarPreview ? (
             <div className="relative">
-              <img 
-                src={avatarPreview} 
-                alt="User Avatar" 
+              <img
+                src={avatarPreview}
+                alt="User Avatar"
                 className="h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover border-2 border-spendwise-blue"
               />
-              <button 
+              <button
                 onClick={removeAvatar}
                 className="absolute -top-2 -right-2 bg-white rounded-full p-1 shadow-md hover:bg-gray-100 transition-colors"
               >
@@ -129,9 +132,9 @@ const UserProfileSettings: React.FC = () => {
               <User className="h-10 w-10 sm:h-12 sm:w-12 text-gray-400" />
             </div>
           )}
-          
+
           <div className="mt-3 sm:mt-4">
-            <button 
+            <button
               onClick={() => setPhotoDialogOpen(true)}
               className="flex items-center justify-center gap-2 text-sm text-spendwise-blue hover:text-spendwise-darkBlue transition-colors cursor-pointer"
             >
@@ -141,65 +144,69 @@ const UserProfileSettings: React.FC = () => {
           </div>
         </div>
       </div>
-      
-      {/* Form Fields - Responsive spacing */}
-      <div className="space-y-4 sm:space-y-5">
-        <div>
-          <label htmlFor="name" className="text-sm text-muted-foreground block mb-2">
-            Display Name <span className="text-red-500">*</span>
-          </label>
-          <Input
-            id="name"
-            name="name"
-            value={profile.name}
-            onChange={handleInputChange}
-            placeholder="Your Name"
-            required
-            className={`${nameError ? 'border-red-500 focus:ring-red-500' : ''}`}
-          />
-          {nameError && (
-            <p className="text-red-500 text-xs mt-1 px-1">{nameError}</p>
-          )}
+
+      <div>
+        {/* Form Fields */}
+        <div className="space-y-4 sm:space-y-5">
+          <div className="lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 space-y-4 sm:space-y-5">
+            <div>
+              <label htmlFor="name" className="text-sm text-muted-foreground block mb-2">
+                Display Name <span className="text-red-500">*</span>
+              </label>
+              <Input
+                id="name"
+                name="name"
+                value={profile.name}
+                onChange={handleInputChange}
+                placeholder="Your Name"
+                required
+                className={`${nameError ? 'border-red-500 focus:ring-red-500' : ''}`}
+              />
+              {nameError && (
+                <p className="text-red-500 text-xs mt-1 px-1">{nameError}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="email" className="text-sm text-muted-foreground block mb-2">
+                Email
+              </label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                value={profile.email}
+                onChange={handleInputChange}
+                placeholder="your.email@example.com"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="bio" className="text-sm text-muted-foreground block mb-2">
+              Bio
+            </label>
+            <Textarea
+              id="bio"
+              name="bio"
+              value={profile.bio}
+              onChange={handleInputChange}
+              placeholder="Tell us a little about yourself"
+              rows={3}
+              className="resize-none"
+            />
+          </div>
         </div>
-        
-        <div>
-          <label htmlFor="email" className="text-sm text-muted-foreground block mb-2">
-            Email
-          </label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            value={profile.email}
-            onChange={handleInputChange}
-            placeholder="your.email@example.com"
-          />
-        </div>
-        
-        <div>
-          <label htmlFor="bio" className="text-sm text-muted-foreground block mb-2">
-            Bio
-          </label>
-          <Textarea
-            id="bio"
-            name="bio"
-            value={profile.bio}
-            onChange={handleInputChange}
-            placeholder="Tell us a little about yourself"
-            rows={3}
-            className="resize-none"
-          />
-        </div>
+
+        {/* Save Button - full width on mobile, right-sized on desktop */}
+        <Button
+          onClick={saveProfile}
+          className="w-full py-3 text-base sm:text-sm mt-6 lg:w-auto lg:px-8"
+        >
+          <Save className="h-4 w-4 mr-2" />
+          Save Profile
+        </Button>
       </div>
-      
-      {/* Save Button - Full width on mobile, responsive padding */}
-      <Button
-        onClick={saveProfile}
-        className="w-full py-3 text-base sm:text-sm"
-      >
-        <Save className="h-4 w-4 mr-2" />
-        Save Profile
-      </Button>
 
       <PhotoUploadDialog
         open={photoDialogOpen}

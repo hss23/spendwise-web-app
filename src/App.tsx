@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { Toaster } from './components/ui/toaster';
@@ -6,7 +6,6 @@ import { Toaster as SonnerToaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
 import AuthRequired from './components/auth/AuthRequired';
 import Login from './pages/Login';
-import Index from './pages/Index';
 import CurrencySelection from './pages/CurrencySelection';
 import SecuritySetup from './pages/SecuritySetup';
 import Dashboard from './pages/Dashboard';
@@ -41,8 +40,8 @@ function App() {
             <Routes>
               {/* Public routes */}
               <Route path="/login" element={<Login />} />
-              <Route path="/" element={<Index />} />
-              
+              <Route path="/" element={<Navigate to="/login" replace />} />
+
               {/* Onboarding routes (no auth required) */}
               <Route path="/currency-selection" element={<CurrencySelection />} />
               <Route path="/security-setup" element={<SecuritySetup />} />

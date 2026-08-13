@@ -38,9 +38,9 @@ const CurrencySelection = () => {
   };
 
   return (
-    <OnboardingLayout 
-      currentStep={2} 
-      totalSteps={4}
+    <OnboardingLayout
+      currentStep={1}
+      totalSteps={3}
       backTo="/login"
     >
       <div className="flex-1 flex flex-col">

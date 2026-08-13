@@ -51,7 +51,7 @@ const SecuritySetup = () => {
   };
 
   return (
-    <OnboardingLayout currentStep={3} totalSteps={4} backTo="/currency-selection">
+    <OnboardingLayout currentStep={2} totalSteps={3} backTo="/currency-selection">
       <div className="flex-1 flex flex-col">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

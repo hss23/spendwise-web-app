@@ -14,6 +14,8 @@ import RecurringExpenses from './pages/RecurringExpenses';
 import ViewAllBudgets from './pages/ViewAllBudgets';
 import Reports from './pages/Reports';
 import SavingsGoals from './pages/SavingsGoals';
+import Groups from './pages/Groups';
+import GroupDetail from './pages/GroupDetail';
 import Settings from './pages/Settings';
 import ProfileSettings from './pages/ProfileSettings';
 import CategorySettings from './pages/CategorySettings';
@@ -79,6 +81,16 @@ function App() {
                 <Route path="/savings-goals" element={
                   <AuthRequired>
                     <SavingsGoals />
+                  </AuthRequired>
+                } />
+                <Route path="/groups" element={
+                  <AuthRequired>
+                    <Groups />
+                  </AuthRequired>
+                } />
+                <Route path="/groups/:id" element={
+                  <AuthRequired>
+                    <GroupDetail />
                   </AuthRequired>
                 } />
                 <Route path="/card-management" element={

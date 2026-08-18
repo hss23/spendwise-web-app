@@ -8,6 +8,7 @@ import {
   LineChart,
   PiggyBank,
   Settings as SettingsIcon,
+  Users,
   Wallet,
 } from 'lucide-react';
 import UserProfileButton from '../UserProfileButton';
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { to: '/recurring-expenses', label: 'Recurring', icon: Calendar },
   { to: '/view-all-budgets', label: 'Budgets', icon: Wallet },
   { to: '/savings-goals', label: 'Savings Goals', icon: PiggyBank },
+  { to: '/groups', label: 'Groups', icon: Users },
   { to: '/reports', label: 'Reports', icon: LineChart },
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ];
@@ -40,9 +42,11 @@ const SideNav: React.FC = () => {
 
       <nav className="flex-1 space-y-1 px-3 py-2">
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-          // Settings has sub-routes (/settings/profile etc.) that should keep
-          // the parent item highlighted.
-          const isActive = pathname === to || (to === '/settings' && pathname.startsWith('/settings'));
+          // Settings and Groups both have sub-routes (/settings/profile,
+          // /groups/:id) that should keep the parent item highlighted.
+          const isActive =
+            pathname === to ||
+            ((to === '/settings' || to === '/groups') && pathname.startsWith(to));
 
           return (
             <NavLink

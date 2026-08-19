@@ -52,7 +52,8 @@ const AddMemberDialog: React.FC<AddMemberDialogProps> = ({ open, onOpenChange, g
               onChange={(e) => setEmail(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              They need a SpendWise account already - there's no invite-by-email flow yet.
+              This adds someone who already has a SpendWise account. To invite someone who
+              doesn't, use the Invite button to share a link instead.
             </p>
           </div>
           <DialogFooter>

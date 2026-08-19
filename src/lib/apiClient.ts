@@ -5,7 +5,10 @@
  * one method per domain, so new endpoints need no changes here.
  */
 
-const BASE_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api/v1';
+// Exported so flows that need a real browser navigation rather than a fetch -
+// the Google OAuth redirect chain - can build absolute API URLs without
+// duplicating this fallback.
+export const BASE_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3000/api/v1';
 
 // Shared with AuthService - the token lives inside the persisted auth state.
 export const AUTH_STATE_KEY = 'spendwise-auth-state';

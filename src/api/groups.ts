@@ -87,6 +87,24 @@ export const addMember = (groupId: string, email: string) =>
 export const removeMember = (groupId: string, memberId: string) =>
   api.del<ApiGroup>(`/groups/${groupId}/members/${memberId}`);
 
+// ---- Invite links ----
+
+export interface InvitePreview {
+  name: string;
+  description?: string;
+  memberCount: number;
+}
+
+export const createInviteLink = (groupId: string) =>
+  api.post<{ token: string }>(`/groups/${groupId}/invite-link`);
+
+/** Public - reachable without a session, so an invitee can see the group first. */
+export const fetchInvitePreview = (token: string) =>
+  api.get<InvitePreview>(`/group-invites/${token}`);
+
+export const acceptGroupInvite = (token: string) =>
+  api.post<{ groupId: string }>(`/group-invites/${token}/accept`);
+
 // ---- Balances ----
 
 export const fetchBalances = (groupId: string) =>

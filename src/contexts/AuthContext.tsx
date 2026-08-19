@@ -7,6 +7,7 @@ import { setUnauthorizedHandler } from "../lib/apiClient";
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
+  loginWithToken: (accessToken: string) => Promise<void>;
   logout: () => Promise<void>;
   hasCompletedProfile: () => boolean;
 }
@@ -48,6 +49,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthState(await AuthService.register(payload));
   }, []);
 
+  const loginWithToken = useCallback(async (accessToken: string) => {
+    setAuthState(await AuthService.loginWithToken(accessToken));
+  }, []);
+
   const logout = useCallback(async () => {
     await AuthService.logout();
     setAuthState(AuthService.getInitialState());
@@ -59,6 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ...authState,
     login,
     register,
+    loginWithToken,
     logout,
     hasCompletedProfile,
   };

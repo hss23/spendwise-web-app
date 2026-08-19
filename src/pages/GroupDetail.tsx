@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, Trash2, UserMinus, UserPlus, Receipt, Scale } from 'lucide-react';
+import { ArrowLeft, Link2, Plus, Trash2, UserMinus, UserPlus, Receipt, Scale } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ import { GroupMember } from '@/api/groups';
 import { getCurrencySymbol } from '@/utils/CurrencyUtils';
 import AddExpenseDialog from '@/components/groups/AddExpenseDialog';
 import AddMemberDialog from '@/components/groups/AddMemberDialog';
+import InviteLinkDialog from '@/components/groups/InviteLinkDialog';
 import SettleUpDialog from '@/components/groups/SettleUpDialog';
 import { toast } from 'sonner';
 
@@ -53,6 +54,7 @@ const GroupDetail: React.FC = () => {
 
   const [showAddExpense, setShowAddExpense] = useState(false);
   const [showAddMember, setShowAddMember] = useState(false);
+  const [showInviteLink, setShowInviteLink] = useState(false);
   const [settlePrefill, setSettlePrefill] = useState<{ to: string; amount: number } | undefined>();
   const [showSettle, setShowSettle] = useState(false);
 
@@ -163,10 +165,16 @@ const GroupDetail: React.FC = () => {
               </div>
             ))}
           </div>
-          <Button variant="outline" size="sm" onClick={() => setShowAddMember(true)}>
-            <UserPlus className="w-4 h-4 mr-1.5" />
-            Add
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowInviteLink(true)}>
+              <Link2 className="w-4 h-4 mr-1.5" />
+              Invite
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowAddMember(true)}>
+              <UserPlus className="w-4 h-4 mr-1.5" />
+              Add
+            </Button>
+          </div>
         </div>
 
         <Tabs defaultValue="expenses">
@@ -345,6 +353,11 @@ const GroupDetail: React.FC = () => {
         currencySymbol={currencySymbol}
       />
       <AddMemberDialog open={showAddMember} onOpenChange={setShowAddMember} groupId={group._id} />
+      <InviteLinkDialog
+        open={showInviteLink}
+        onOpenChange={setShowInviteLink}
+        groupId={group._id}
+      />
       <SettleUpDialog
         open={showSettle}
         onOpenChange={setShowSettle}

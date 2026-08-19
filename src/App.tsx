@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { Toaster } from './components/ui/toaster';
@@ -6,6 +6,9 @@ import { Toaster as SonnerToaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
 import AuthRequired from './components/auth/AuthRequired';
 import Login from './pages/Login';
+import Landing from './pages/Landing';
+import GoogleCallback from './pages/GoogleCallback';
+import GroupInvite from './pages/GroupInvite';
 import CurrencySelection from './pages/CurrencySelection';
 import SecuritySetup from './pages/SecuritySetup';
 import Dashboard from './pages/Dashboard';
@@ -41,8 +44,11 @@ function App() {
             <OfflineIndicator />
             <Routes>
               {/* Public routes */}
+              <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/" element={<Navigate to="/login" replace />} />
+              <Route path="/auth/google/callback" element={<GoogleCallback />} />
+              {/* Public by design: an invitee may not have an account yet. */}
+              <Route path="/invite/groups/:token" element={<GroupInvite />} />
 
               {/* Onboarding routes (no auth required) */}
               <Route path="/currency-selection" element={<CurrencySelection />} />

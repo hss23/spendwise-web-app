@@ -1,7 +1,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
+import { BASE_URL } from "@/lib/apiClient";
+import GoogleIcon from "@/components/icons/GoogleIcon";
 
 const signInSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -24,10 +26,24 @@ const signUpSchema = signInSchema.extend({
 
 type SignUpValues = z.infer<typeof signUpSchema>;
 
+// Google sign-in is fully built (see auth.controller.ts's /auth/google
+// routes) but hidden until real Google Cloud OAuth credentials are
+// configured in production - flip to true once GOOGLE_CLIENT_ID/SECRET are
+// set on the backend. Nothing else needs to change.
+const GOOGLE_AUTH_ENABLED = false;
+
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const { login, register: registerAccount } = useAuth();
-  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
+  const [searchParams] = useSearchParams();
+
+  // ?redirect= lets an invite link bring the user back to the group they were
+  // joining once they authenticate; ?mode=signup lets the landing page's
+  // "Sign Up" CTA open this screen already on the register tab.
+  const redirectTo = searchParams.get("redirect");
+  const [mode, setMode] = useState<"signIn" | "signUp">(
+    searchParams.get("mode") === "signup" ? "signUp" : "signIn",
+  );
 
   const isSignUp = mode === "signUp";
 
@@ -49,11 +65,12 @@ const Login: React.FC = () => {
           firstName: values.firstName,
           lastName: values.lastName,
         });
-        // New accounts still pick a currency and security option.
-        navigate("/currency-selection");
+        // New accounts still pick a currency and security option, unless an
+        // invite link asked to send them somewhere specific.
+        navigate(redirectTo || "/currency-selection");
       } else {
         await login(values.email, values.password);
-        navigate("/dashboard");
+        navigate(redirectTo || "/dashboard");
       }
     } catch {
       // AuthService already surfaced the reason via a toast.
@@ -195,6 +212,35 @@ const Login: React.FC = () => {
               {isSignUp ? "Create account" : "Sign in"}
             </Button>
           </form>
+
+          {GOOGLE_AUTH_ENABLED && (
+            <>
+              <div className="relative my-5">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-card lg:bg-spendwise-offWhite px-2 text-xs text-muted-foreground">
+                    or
+                  </span>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  // A full browser navigation, not fetch(): the OAuth handshake is
+                  // a chain of cross-origin redirects the browser itself must follow.
+                  window.location.href = `${BASE_URL}/auth/google`;
+                }}
+              >
+                <GoogleIcon className="h-4 w-4 mr-2" />
+                Continue with Google
+              </Button>
+            </>
+          )}
 
           <div className="mt-4 text-center lg:text-left">
             <Button variant="link" size="sm" onClick={switchMode} className="text-sm px-0">

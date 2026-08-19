@@ -103,6 +103,16 @@ export const useAddMember = (groupId: string) => {
   });
 };
 
+/**
+ * Generates (or returns the existing) invite link for a group. No cache
+ * invalidation - the token is stable and lives outside the group queries.
+ */
+export const useCreateInviteLink = (groupId: string) =>
+  useMutation({
+    mutationFn: () => groupsApi.createInviteLink(groupId),
+    onError: (error: Error) => toast.error(error?.message || 'Could not create an invite link.'),
+  });
+
 export const useRemoveMember = (groupId: string) => {
   const queryClient = useQueryClient();
   return useMutation({

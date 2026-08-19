@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { checkSubscriptionStatus } from '@/services/SubscriptionService';
+import InviteFriendCard from '@/components/settings/InviteFriendCard';
 
 const Settings: React.FC = () => {
   const navigate = useNavigate();
@@ -142,6 +143,8 @@ const Settings: React.FC = () => {
         </div>
       )}
       */}
+
+      <InviteFriendCard />
 
       <Card>
         <CardContent className="p-6">

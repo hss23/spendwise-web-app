@@ -36,6 +36,32 @@ interface LoginResponse {
   user: AuthUser;
 }
 
+// Shape returned by GET /users/profile (Mongo document, hence _id).
+interface ApiUserProfile {
+  _id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  preferredCurrency?: string;
+}
+
+/**
+ * Mirror the signed-in account into the localStorage keys the rest of the app
+ * reads directly - onboarding completion checks and currency formatting both
+ * predate the API integration and still read these.
+ */
+const persistProfileLocals = (user: AuthUser) => {
+  const displayName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+  if (displayName) {
+    localStorage.setItem("spendwise-username", displayName);
+    localStorage.setItem("spendwise-profile-complete", "true");
+  }
+  localStorage.setItem("spendwise-email", user.email);
+  if (user.preferredCurrency) {
+    localStorage.setItem("spendwise-currency", user.preferredCurrency);
+  }
+};
+
 export const AuthService = {
   // Initialize auth state from localStorage
   getInitialState: (): AuthState => {
@@ -89,27 +115,46 @@ export const AuthService = {
         user: response.user ?? null,
       };
       AuthService.saveState(state);
-
-      // Keep the local profile/currency keys in step with the account so the
-      // onboarding checks and currency formatting reflect the signed-in user.
       if (response.user) {
-        const displayName = [response.user.firstName, response.user.lastName]
-          .filter(Boolean)
-          .join(" ")
-          .trim();
-        if (displayName) {
-          localStorage.setItem("spendwise-username", displayName);
-          localStorage.setItem("spendwise-profile-complete", "true");
-        }
-        localStorage.setItem("spendwise-email", response.user.email);
-        if (response.user.preferredCurrency) {
-          localStorage.setItem("spendwise-currency", response.user.preferredCurrency);
-        }
+        persistProfileLocals(response.user);
       }
 
       return state;
     } catch (error) {
       toast.error(describe(error, "Could not sign you in."));
+      throw error;
+    }
+  },
+
+  /**
+   * Adopt a token the backend already issued, used by the Google OAuth
+   * callback. Unlike login(), there are no credentials to exchange - the
+   * token arrives in the redirect URL, so the profile is fetched separately
+   * to populate `user` and the same local keys login() sets.
+   */
+  loginWithToken: async (accessToken: string): Promise<AuthState> => {
+    // Persist first: api.get reads the token straight back out of storage.
+    AuthService.saveState({ isAuthenticated: true, accessToken, user: null });
+
+    try {
+      const profile = await api.get<ApiUserProfile>("/users/profile");
+      const user: AuthUser = {
+        id: profile._id,
+        email: profile.email,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        preferredCurrency: profile.preferredCurrency,
+      };
+
+      const state: AuthState = { isAuthenticated: true, accessToken, user };
+      AuthService.saveState(state);
+      persistProfileLocals(user);
+
+      return state;
+    } catch (error) {
+      // Never leave a half-authenticated state behind on failure.
+      AuthService.clearState();
+      toast.error(describe(error, "Could not complete Google sign-in."));
       throw error;
     }
   },
